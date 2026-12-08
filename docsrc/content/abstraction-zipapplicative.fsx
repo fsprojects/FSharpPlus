@@ -151,7 +151,7 @@ let arr2 = (+) <!> [|1;2;3|] <.> [|10;20;30|]
 
 // Validations
 
-let validated = applicative2' {
+let validated = zapp2 {
     let! x = async { return Ok 1 }
     and! y = async { return Error ["Error1"] }
     and! z = async { return Error ["Error2"] }
