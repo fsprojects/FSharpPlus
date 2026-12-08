@@ -13,6 +13,15 @@
 
   <ItemGroup>
     <Compile Include="Samples\*.fsx" />
+     <Compile Include="..\..\docsrc\content\index.fsx">
+       <Link>Docs\%(FileName)%(Extension)</Link>	
+     </Compile>
+    <Compile Include="..\..\docsrc\content\abstractions.fsx">
+      <Link>Docs\%(FileName)%(Extension)</Link>	
+    </Compile>
+    <Compile Include="..\..\docsrc\content\types.fsx">
+      <Link>Docs\%(FileName)%(Extension)</Link>	
+    </Compile>
     <Compile Include="..\..\docsrc\content\applicative-functors.fsx">
       <Link>Docs\%(FileName)%(Extension)</Link>	
     </Compile>
