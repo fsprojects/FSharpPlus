@@ -286,4 +286,24 @@ module GenericBuilders =
     /// Creates a (non sequential) applicative computation expression which compose effects of three Applicatives.
     let zapp3<'``ZipApplicative1<ZipApplicative2<ZipApplicative3<'T>>>``> = ZipApplicativeBuilder3<'``ZipApplicative1<ZipApplicative2<ZipApplicative3<'T>>>``> ()
 
+    /// Generic 2 layers Monad CE builder.
+    type Builder2<'``monad1<monad2<'t>>``> () =
+        member        _.ReturnFrom (expr) = expr                                        : '``monad1<monad2<'t>>``
+        member inline _.Return (x: 'T) = (result >> result) x                           : '``Monad1<Monad2<'T>>``
+        member inline _.Yield  (x: 'T) = (result >> result) x                           : '``Monad1<Monad2<'T>>``
+        member inline _.Bind (p: '``Monad1<Monad2<'T>>``, [<InlineIfLambda>]rest: 'T->'``Monad1<Monad2<'U>>``) = p >>= BindInto.Invoke result rest : '``Monad1<Monad2<'U>>``
+
+
+    /// Creates a (lazy) monadic computation expression with side-effects for 2 layers of monads.
+    let monad2<'``monad1<monad2<'t>>``> = Builder2<'``monad1<monad2<'t>>``> ()
+
+    type Builder3<'``monad1<monad2<monad3<'t>>>``> () =
+        member        _.ReturnFrom (expr) = expr                                        : '``monad1<monad2<monad3<'t>>>``
+        member inline _.Return (x: 'T) = (result >> result >> result) x                 : '``Monad1<Monad2<Monad3<'T>>>``
+        member inline _.Yield  (x: 'T) = (result >> result >> result) x                 : '``Monad1<Monad2<Monad3<'T>>>``
+        member inline _.Bind (p: '``Monad1<Monad2<Monad3<'T>>>``, [<InlineIfLambda>]rest: 'T->'``Monad1<Monad2<Monad3<'U>>>``) : '``Monad1<Monad2<Monad3<'U>>>`` = 
+            p >>= BindInto.Invoke result (BindInto.Invoke (result >> result) rest)
+
+    let monad3<'``monad1<monad2<monad3<'t>>``> = Builder3<'``monad1<monad2<monad3<'t>>``> ()
+
 #endif

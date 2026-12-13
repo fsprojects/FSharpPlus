@@ -56,12 +56,12 @@ module ListT =
         else x |> map List.singleton |> ListT
 
     let inline internal sequence ms =
-        let k m m' = m >>= fun (x: 'a) -> m' >>= fun xs -> (result: list<'a> -> 'M) (x::xs)
-        List.foldBack k ms ((result :list<'a> -> 'M) [])
+        let k m m' = m >>= fun (x: 'a) -> m' >>= fun xs -> (Return.Invoke: list<'a> -> 'M) (x::xs)
+        List.foldBack k ms ((Return.Invoke :list<'a> -> 'M) [])
 
     let inline internal mapM f as' = sequence (List.map f as')
 
-    let inline bind (f: 'T-> ListT<'``Monad<list<'U>``>) (ListT m: ListT<'``Monad<list<'T>``>) = (ListT (m >>= mapM (run << f) >>= ((List.concat: list<_>->_) >> result)))
+    let inline bind (f: 'T-> ListT<'``Monad<list<'U>``>) (ListT m: ListT<'``Monad<list<'T>``>) = ListT (m >>= mapM (run << f) >>= ((List.concat: list<_>->_) >> result))
     let inline apply (ListT f: ListT<'``Monad<list<('T -> 'U)>``>) (ListT x: ListT<'``Monad<list<'T>``>) = ListT (map List.apply f <*> x) : ListT<'``Monad<list<'U>``>
     let inline lift2 (f: 'T->'U->'V) (ListT x: ListT<'``Monad<list<'T>``>) (ListT y: ListT<'``Monad<list<'U>``>) = ListT (lift2 (List.lift2 f) x y) : ListT<'``Monad<list<'V>``>
     let inline lift3 (f: 'T->'U->'V->'W) (ListT x: ListT<'``Monad<list<'T>``>) (ListT y: ListT<'``Monad<list<'U>``>) (ListT z: ListT<'``Monad<list<'V>``>) = ListT (lift3 (List.lift3 f) x y z) : ListT<'``Monad<list<'W>``>
