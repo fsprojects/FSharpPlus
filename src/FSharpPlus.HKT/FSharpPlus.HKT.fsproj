@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Level 3: HKT-encoded owned types. Needs LangVersion preview and warnon 3559 (see Directory.Build.props). -->
+  <ItemGroup>
+    <Compile Include="Kind.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FSharpPlus.Abstractions\FSharpPlus.Abstractions.fsproj" />
+  </ItemGroup>
+</Project>

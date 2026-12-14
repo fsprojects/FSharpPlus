@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Inside Visual Studio, use the SDK's F# compiler (the one `dotnet build` uses) instead of VS's
+    bundled fsc.exe. VS 2026 18.12 bundles F# 15.2.200-rc2, which behaves differently on this
+    preview feature (FS-1043). Set here, not in Directory.Build.props, because VS's F# targets
+    reassign these properties after the props are evaluated.
+  -->
+  <PropertyGroup Condition="'$(BuildingInsideVisualStudio)' == 'true'">
+    <FscToolPath>$(NetCoreRoot)</FscToolPath>
+    <FscToolExe>dotnet.exe</FscToolExe>
+    <!-- Quoted: VS's F# targets pass this path unquoted, and "C:\Program Files" breaks the dotnet.exe call. -->
+    <DotnetFscCompilerPath>"$(NetCoreRoot)sdk\$(NETCoreSdkVersion)\FSharp\fsc.dll"</DotnetFscCompilerPath>
+  </PropertyGroup>
+</Project>

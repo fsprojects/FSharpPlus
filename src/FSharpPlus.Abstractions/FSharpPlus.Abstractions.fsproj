@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Level 2: SRTP type classes over native types. Needs LangVersion preview (see Directory.Build.props). -->
+  <ItemGroup>
+    <Compile Include="Converter.fs" />
+    <Compile Include="Numeric.fs" />
+    <Compile Include="Monoid.fs" />
+    <Compile Include="Monad.fs" />
+    <Compile Include="Foldable.fs" />
+    <Compile Include="Alternative.fs" />
+    <Compile Include="Applicative.fs" />
+    <Compile Include="ZipApplicative.fs" />
+    <Compile Include="Functor.fs" />
+    <Compile Include="MonadOps.fs" />
+    <Compile Include="Comonad.fs" />
+    <Compile Include="Invokable.fs" />
+    <Compile Include="Category.fs" />
+    <Compile Include="Bifoldable.fs" />
+    <Compile Include="Bitraversable.fs" />
+    <Compile Include="Traversable.fs" />
+    <Compile Include="Indexable.fs" />
+    <Compile Include="Collection.fs" />
+    <Compile Include="Tuple.fs" />
+    <Compile Include="Operators.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FSharpPlus\FSharpPlus.fsproj" />
+  </ItemGroup>
+</Project>
