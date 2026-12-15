@@ -1,64 +1,13 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup Condition="'$(CompilerTest)' == 'true'">
-    <FscToolPath>$(FSC_ToolPathCompilerBuild)</FscToolPath>
-    <FscToolExe>$(FSC_ExePathCompilerBuild)</FscToolExe>
-  </PropertyGroup>
+  <!-- Plain console runner (no test framework). Exit code 1 if any check fails. See Directory.Build.props for flags. -->
   <PropertyGroup>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <LangVersion Condition=" '$(Configuration)' == 'Fable' ">6.0</LangVersion>
-    <IsPackable>false</IsPackable>
-    <Configurations>Debug;Release;Fable;Test</Configurations>
-    <Platforms>AnyCPU</Platforms>
-    <DefineConstants Condition=" '$(Configuration)' == 'Test'">$(DefineConstants);TEST_TRACE</DefineConstants>
-    <DefineConstants Condition=" '$(Configuration)' == 'Fable'">$(DefineConstants);FABLE_COMPILER</DefineConstants>
-    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Helpers.fs" />
-    <Compile Include="Data.fs" />
-    <Compile Include="General.fs" />
-    <Compile Include="Applicatives.fs" />
-    <Compile Include="Monads.fs" />
-    <Compile Include="Splits.fs" />
-    <Compile Include="Monoid.fs" />
-    <Compile Include="Parsing.fs" />
-    <Compile Include="Folds.fs" />
-    <Compile Include="Traversals.fs" />
-    <Compile Include="Indexables.fs" />
-    <Compile Include="Collections.fs" />
-    <Compile Include="Validations.fs" />
-    <Compile Include="Task.fs" />
-    <Compile Include="ValueTask.fs" />
-    <Compile Include="Asyncs.fs" />
-    <Compile Include="Free.fs" />
-    <Compile Include="SeqT.fs" />
-    <Compile Include="ComputationExpressions.fs" />
-    <Compile Include="Lens.fs" />
-    <Compile Include="Extensions.fs" />
-    <Compile Include="BifoldableTests.fs" />
-    <Compile Include="Matrix.fs" />
-    <Compile Include="TypeLevel.fs" />
+    <Compile Include="Check.fs" />
+    <Compile Include="CoreTests.fs" />
   </ItemGroup>
   <ItemGroup>
-    <Service Include="{82a7f48d-3b50-4b1e-b82e-3ada8210c358}" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\FSharpPlus\FSharpPlus.fsproj">
-      <Private>True</Private>
-    </ProjectReference>
-    <ProjectReference Include="..\CSharpLib\CSharpLib.csproj" />
-    <ProjectReference Include="..\..\src\FSharpPlus.TypeLevel\FSharpPlus.TypeLevel.fsproj" />
-    <ProjectReference Include="..\..\src\FSharpPlus.TypeLevel\Providers\FSharpPlus.Providers.fsproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="System.Runtime" Version="4.3.1" />
-    <PackageReference Update="FSharp.Core" Version="6.0.6" />
-    <PackageReference Include="MathNet.Numerics.FSharp" Version="4.8.1" />
-    <PackageReference Include="NUnit" Version="3.13.3" />
-    <PackageReference Include="FsCheck" Version="2.16.5" />
-    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
-    <PackageReference Include="FsCheck.NUnit" Version="2.16.5" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.3.1" />
+    <ProjectReference Include="..\..\src\FSharpPlus.HKT\FSharpPlus.HKT.fsproj" />
   </ItemGroup>
 </Project>

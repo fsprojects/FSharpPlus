@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Project Path="src/FSharpPlus.Abstractions/FSharpPlus.Abstractions.fsproj" />
+  <Project Path="src/FSharpPlus.HKT/FSharpPlus.HKT.fsproj" />
+  <Project Path="src/FSharpPlus/FSharpPlus.fsproj" />
+  <Project Path="tests/FSharpPlus.Tests/FSharpPlus.Tests.fsproj" />
+</Solution>

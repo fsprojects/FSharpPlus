@@ -1,7 +1,7 @@
 namespace FSharpPlus
 
 open System
-open FSharpPlus.Control
+//open FSharpPlus.Control
 
 #nowarn "0077" // Member constraints with the name 'set_Item' ...
 
@@ -33,6 +33,7 @@ module Operators =
     /// <category index="0">Common Combinators</category>
     let inline uncurry f (x: 'T1, y: 'T2) : 'Result = f x y
     
+    (*
     #if !FABLE_COMPILER
     /// <summary>
     /// Takes a function expecting a tuple of any N number of elements and returns a function expecting N curried arguments.
@@ -46,6 +47,7 @@ module Operators =
     /// <category index="0">Common Combinators</category>
     let inline uncurryN (f: 'T1 -> '``T2 -> ... -> 'Tn -> 'Result``) (t: (^``T1 * ^T2 * ... * ^Tn``)) = Uncurry.Invoke f t : 'Result
     #endif
+    *)
 
     /// <summary>
     /// Turn a function into something that looks like an operator. See <a href="../operators-common.html#Functions-as-operators">Functions as operators</a>.
@@ -126,32 +128,12 @@ module Operators =
     /// <category index="0">Common Combinators</category>
     let inline tuple8<'T1, 'T2, 'T3, 'T4, 'T5, 'T6, 'T7, 'T8> (t1: 'T1) (t2: 'T2) (t3: 'T3) (t4: 'T4) (t5: 'T5) (t6: 'T6) (t7: 'T7) (t8: 'T8) = t1, t2, t3, t4, t5, t6, t7, t8
          
-    #if !FABLE_COMPILER
+
 
     // Functor ----------------------------------------------------------------
 
-    /// <summary>Lifts a function into a Functor.</summary>
-    /// <category index="1">Functor</category>
-    let inline map (f: 'T->'U) (x: '``Functor<'T>``) : '``Functor<'U>`` = Map.Invoke f x
 
-    /// <summary>Lifts a function into a Functor. Same as map.
-    /// To be used in Applicative Style expressions, combined with &lt;*&gt;
-    /// </summary>
-    /// <category index="1">Functor</category>
-    let inline (<!>) (f: 'T->'U) (x: '``Functor<'T>``) : '``Functor<'U>`` = Map.Invoke f x
-
-    /// <summary>
-    /// Lifts a function into a Functor. Same as map.
-    /// </summary>
-    /// <category index="1">Functor</category>
-    let inline (<<|) (f: 'T->'U) (x: '``Functor<'T>``) : '``Functor<'U>`` = Map.Invoke f x
-
-    /// <summary>
-    /// Lifts a function into a Functor. Same as map but with flipped arguments.
-    /// To be used in pipe-forward style expressions
-    /// </summary>
-    /// <category index="1">Functor</category>
-    let inline (|>>) (x: '``Functor<'T>``) (f: 'T->'U) : '``Functor<'U>`` = Map.Invoke f x
+    (*
 
     /// <summary>
     /// Lifts a function into two Functors.
@@ -212,17 +194,7 @@ module Operators =
 
     // Applicative ------------------------------------------------------------
     
-    /// <summary>
-    /// Lifts a value into a Functor. Same as return in Computation Expressions.
-    /// </summary>
-    /// <category index="2">Applicative</category>
-    let inline result (x: 'T) : '``Functor<'T>`` = Return.Invoke x
 
-    /// <summary>
-    /// Apply a lifted argument to a lifted function: f &lt;*&gt; arg
-    /// </summary>
-    /// <category index="2">Applicative</category>
-    let inline (<*>) (f: '``Applicative<'T -> 'U>``) (x: '``Applicative<'T>``) : '``Applicative<'U>`` = Apply.Invoke f x : '``Applicative<'U>``
 
     /// <summary>
     /// Applies 2 lifted arguments to a non-lifted function. Equivalent to map2 in non list-like types.
@@ -325,48 +297,15 @@ module Operators =
 
     // Monad -----------------------------------------------------------
     
-    /// <summary>
-    /// Takes a function from a plain type to a monadic value and a monadic value, and returns a new monadic value.
-    /// </summary>
-    /// <category index="3">Monad</category>
-    let inline bind (f:'T->'``Monad<'U>``) (x:'``Monad<'T>``) :'``Monad<'U>`` = Bind.Invoke x f
-    
-    /// <summary>
-    /// Takes a monadic value and a function from a plain type to a monadic value, and returns a new monadic value.
-    /// </summary>
-    /// <category index="3">Monad</category>
-    let inline (>>=) (x: '``Monad<'T>``) (f: 'T->'``Monad<'U>``) : '``Monad<'U>`` = Bind.Invoke x f
 
-    /// <summary>
-    /// Takes a function from a plain type to a monadic value and a monadic value, and returns a new monadic value.
-    /// </summary>
-    /// <category index="3">Monad</category>
-    let inline (=<<) (f: 'T->'``Monad<'U>``) (x: '``Monad<'T>``) : '``Monad<'U>`` = Bind.Invoke x f
-
-    /// <summary>
-    /// Composes left-to-right two monadic functions (Kleisli composition).
-    /// </summary>
-    /// <category index="3">Monad</category>
-    let inline (>=>) (f: 'T->'``Monad<'U>``) (g: 'U->'``Monad<'V>``) : 'T -> '``Monad<'V>`` = fun x -> Bind.Invoke (f x) g
-
-    /// <summary>
-    /// Composes right-to-left two monadic functions (Kleisli composition).
-    /// </summary>
-    /// <category index="3">Monad</category>
-    let inline (<=<) (g: 'b->'``Monad<'V>``) (f: 'T->'``Monad<'U>``) : 'T -> '``Monad<'V>`` = fun x -> Bind.Invoke (f x) g
 
     /// <summary>
     /// Flattens two layers of monadic information into one.
     /// </summary>
     /// <category index="3">Monad</category>
     let inline join (x: '``Monad<Monad<'T>>``) : '``Monad<'T>`` = Join.Invoke x
-
-    /// <summary>
-    /// Equivalent to map but only for Monads.
-    /// </summary>
-    /// <category index="3">Monad</category>
-    let inline liftM (f: 'T->'U) (m1: '``Monad<'T>``) : '``Monad<'U>``= m1 >>= (result << f)
-
+    
+    *)
 
     // Monoid -----------------------------------------------------------------
 
@@ -380,7 +319,7 @@ module Operators =
     /// A value that represents the 0 element of a Monoid.
     /// </summary>
     /// <category index="4">Monoid</category>
-    let inline zero< ^Monoid when (Zero or ^Monoid) : (static member Zero : ^Monoid * Zero -> ^Monoid) > : ^Monoid = Zero.Invoke ()
+    let inline zero< .. > : ^Monoid = Zero.Invoke ()
     
     /// <summary>
     /// Combines two monoids in one.
@@ -392,9 +331,9 @@ module Operators =
     /// Combines two monoids in one.
     /// </summary>
     /// <category index="4">Monoid</category>
-    let inline plus< ^Monoid when (Plus or ^Monoid) : (static member ``+`` : ^Monoid * ^Monoid * Plus -> ^Monoid)> (x: 'Monoid) (y: 'Monoid) : 'Monoid = Plus.Invoke x y
+    let inline plus (x: 'Monoid) (y: 'Monoid) : 'Monoid = Plus.Invoke x y
 
-    
+    (*
     module Seq =
         /// <summary>
         /// Folds all values in the sequence using the monoidal addition.
@@ -536,7 +475,7 @@ module Operators =
     /// Splits the input between the two argument arrows and combine their output. Note that this is in general not a functor.
     /// </summary>
     /// <category index="8">Arrow</category>
-    let inline ( ***) (f: '``Arrow<'T1,'U1>``) (g: '``Arrow<'T2,'U2>``) : '``Arrow<('T1 * 'T2),('U1 * 'U2)>`` = ArrCombine.Invoke f g
+    let inline ( *** ) (f: '``Arrow<'T1,'U1>``) (g: '``Arrow<'T2,'U2>``) : '``Arrow<('T1 * 'T2),('U1 * 'U2)>`` = ArrCombine.Invoke f g
 
     /// <summary>
     /// Sends the input to both argument arrows and combine their output. Also known as the (&amp;&amp;&amp;) operator.
@@ -1706,7 +1645,7 @@ module Operators =
     let inline (|Parsed|_|) str : 'T option = tryParse str
 
 #endif
-
+*)
     /// <summary>
     /// An active pattern to match strings in a case-insensitive way.
     /// </summary>
@@ -1719,7 +1658,6 @@ module Operators =
         | s when s.Equals(ciString, StringComparison.OrdinalIgnoreCase) -> Some ()
         | _ -> None
 
-#if !FABLE_COMPILER
     
     /// <summary>
     /// An active pattern to match AggregateException and extract its inner exceptions as a list.
@@ -1732,15 +1670,13 @@ module Operators =
         | :? AggregateException as aex -> aex.InnerExceptions |> Seq.toList |> Some
         | _ -> None
 
-#endif
-
     /// <summary>
     /// Safely dispose a resource (includes null-checking).
     /// </summary>
     /// <category index="23">Additional Functions</category>
     let dispose (resource: System.IDisposable) = match resource with null -> () | x -> x.Dispose ()
 
-    
+(*
 #if !FABLE_COMPILER
 
     /// <summary>Additional operators for Arrows related functions which shadows some F# operators for bitwise functions.</summary>
@@ -1763,3 +1699,4 @@ module Operators =
         let inline (|||) (f: '``ArrowChoice<'T,'V>``) (g: '``ArrowChoice<'U,'V>``) : '``ArrowChoice<Choice<'U,'T>,'V>`` = Fanin.Invoke f g
 
 #endif
+*)

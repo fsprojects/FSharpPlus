@@ -23,7 +23,9 @@ type Default1 = class inherit Default2 end
 
 #nowarn "0042" // retype
 
-module internal Prelude =
+// In CI it fails with /home/runner/work/FSharpPlus/FSharpPlus/src/FSharpPlus.Abstractions/Converter.fs(94,153):
+// error FS1118: Failed to inline the value 'tupleToOption' marked 'inline', perhaps because a recursive value was marked 'inline' [/home/runner/work/FSharpPlus/FSharpPlus/src/FSharpPlus.Abstractions/FSharpPlus.Abstractions.fsproj]
+module (*internal*) Prelude =
     open System
     
     let inline flip f x y = f y x
