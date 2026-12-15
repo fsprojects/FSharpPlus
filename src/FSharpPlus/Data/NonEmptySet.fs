@@ -5,7 +5,7 @@ open System.Runtime.InteropServices
 open System.ComponentModel
 open System.Collections.Generic
 open FSharpPlus
-open FSharpPlus.Control
+// open FSharpPlus.Control
 
 /// A type-safe set that contains at least one element.
 [<StructuredFormatDisplay("{Value}")>]
@@ -237,10 +237,10 @@ type NonEmptySet<[<EqualityConditionalOn>]'a when 'a: comparison> with
 
     #if !FABLE_COMPILER
     [<EditorBrowsable(EditorBrowsableState.Never)>]
-    static member ToList (s: NonEmptySet<'a>, [<Optional>]_impl: ToList) = NonEmptySet.toList s
+    static member ToList (s: NonEmptySet<'a>) = NonEmptySet.toList s
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
-    static member ToSeq (s: NonEmptySet<'a>, [<Optional>]_impl: ToSeq) = NonEmptySet.toSeq s
+    static member ToSeq (s: NonEmptySet<'a>) = NonEmptySet.toSeq s
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
     static member Reduce (s: NonEmptySet<'a>, reduction: 'a -> 'a -> 'a) = NonEmptySet.reduce reduction s

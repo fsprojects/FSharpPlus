@@ -2,6 +2,15 @@
   <!-- Level 3: HKT-encoded owned types. Needs LangVersion preview and warnon 3559 (see Directory.Build.props). -->
   <ItemGroup>
     <Compile Include="Kind.fs" />
+    <Compile Include="Arrow.fs" />
+    <Compile Include="ArrowApply.fs" />
+    <Compile Include="ArrowChoice.fs" />
+    <Compile Include="Compose.fs" />
+    <Compile Include="MonadTrans.fs" />
+    <Compile Include="ContT.fs" />
+    <Compile Include="ReaderT.fs" />
+    <Compile Include="WriterT.fs" />
+    <Compile Include="StateT.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FSharpPlus.Abstractions\FSharpPlus.Abstractions.fsproj" />

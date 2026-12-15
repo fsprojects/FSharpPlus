@@ -18,7 +18,10 @@ module ValueTask =
         elif t.IsCanceled then Canceled
         else invalidOp "Internal error: The task is not yet in a final state."
 
-    let inline internal continueTask (tcs: TaskCompletionSource<'Result>) (k: 't -> unit) (x: ValueTask<'t>) =
+    
+    // In CI it fails with
+    // error FS1118:  Failed to inline the value 'continueTask'
+    let inline (*internal*) continueTask (tcs: TaskCompletionSource<'Result>) (k: 't -> unit) (x: ValueTask<'t>) =
         let f = function
             | Succeeded r -> k r
             | Faulted axn -> tcs.SetException axn.InnerExceptions

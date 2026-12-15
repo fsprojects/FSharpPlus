@@ -1,5 +1,7 @@
 namespace FSharpPlus.Data
 
+#nowarn 3559 // A type has beem implicitly inferred as obj
+
 open System
 open System.Runtime.InteropServices
 open System.ComponentModel
@@ -7,7 +9,7 @@ open System.Collections.Generic
 open FSharpPlus
 open FSharpPlus.Internals
 open FSharpPlus.Extensions
-open FSharpPlus.Control
+// open FSharpPlus.Control
 open Microsoft.FSharp.Core.CompilerServices
 
 /// A type-safe sequence that contains at least one element.
@@ -22,12 +24,12 @@ type NonEmptySeq<'t> =
             member _.GetEnumerator() = seq.GetEnumerator()
             member _.GetEnumerator() = seq.GetEnumerator() :> Collections.IEnumerator }
 
-    static member inline private ofList (list: _ list) = match list with [] -> invalidArg "list" "The input list was empty." | _ -> NonEmptySeq<_>.unsafeOfSeq list
+    static member inline private ofList (list: 't list) = match list with [] -> invalidArg "list" "The input list was empty." | _ -> NonEmptySeq<'t>.unsafeOfSeq list
     static member private collect (mapping: 'a -> '``#NonEmptySeq<'b>``) (source: NonEmptySeq<'a>) : NonEmptySeq<'b> when '``#NonEmptySeq<'b>`` :> NonEmptySeq<'b> = Seq.collect mapping source |> NonEmptySeq<_>.unsafeOfSeq    
     static member private concat (sources: NonEmptySeq<'``#NonEmptySeq<'a>``>) : NonEmptySeq<'a> when '``#NonEmptySeq<'a>`` :> NonEmptySeq<'a> = Seq.concat sources |> NonEmptySeq<'a>.unsafeOfSeq
-    static member private allPairs (source1: _ NonEmptySeq) (source2: _ NonEmptySeq) = Seq.allPairs source1 source2 |> NonEmptySeq<_>.unsafeOfSeq    
+    static member private allPairs (source1: NonEmptySeq<'T1>) (source2: NonEmptySeq<'T2>) = Seq.allPairs source1 source2 |> NonEmptySeq<'T1 * 'T2>.unsafeOfSeq
     static member inline private append (source1: 'a NonEmptySeq) (source2: 'a NonEmptySeq) = Seq.append source1 source2 |> NonEmptySeq<'a>.unsafeOfSeq
-    static member inline private map mapping (source: NonEmptySeq<_>) = source |> Seq.map mapping |> NonEmptySeq<_>.unsafeOfSeq
+    static member inline private map (mapping: 'T -> 'U) (source: NonEmptySeq<'T>) = source |> Seq.map mapping |> NonEmptySeq<'U>.unsafeOfSeq
     static member private bind (mapping: 'T->NonEmptySeq<'U>) source = NonEmptySeq<'U>.collect mapping source
     static member private apply f x = NonEmptySeq<_>.bind (fun f -> NonEmptySeq<_>.map ((<|) f) x) f
     static member private lift2 f x1 x2 = NonEmptySeq<_>.allPairs x1 x2 |> NonEmptySeq<_>.map (fun (x, y) -> f x y)
@@ -45,16 +47,18 @@ type NonEmptySeq<'t> =
     static member (<|>) (x: NonEmptySeq<'T>, y) = NonEmptySeq<'T>.append x y
 
     #if !FABLE_COMPILER
+
+    (*
     static member inline Choice (x: NonEmptySeq<'``Alternative<'T>``>) =
         use e = x.GetEnumerator ()
         e.MoveNext() |> ignore
         let mutable res = e.Current
         while e.MoveNext() && not (IsAltLeftZero.Invoke res) do
             res <- Append.Invoke res e.Current
-
-    static member Head (x: NonEmptySeq<'T>, [<Optional>]_impl: Head) = x.First
-    static member TryHead (x: NonEmptySeq<'T>,[<Optional>]_impl: TryHead) = Some x.First
-    static member TryLast (x: NonEmptySeq<'T>, [<Optional>]_impl: TryLast)  = Some <| Seq.last x
+            *)
+    static member Head (x: NonEmptySeq<'T>) = x.First
+    static member TryHead (x: NonEmptySeq<'T>) = Some x.First
+    static member TryLast (x: NonEmptySeq<'T>)  = Some <| Seq.last x
     #endif
 
     static member Unzip (source: NonEmptySeq<'T * 'U>) = NonEmptySeq<_>.map fst source, NonEmptySeq<_>.map snd source
@@ -75,10 +79,10 @@ type NonEmptySeq<'t> =
     static member IsZipLeftZero (_: NonEmptySeq<_>) = false
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
-    static member ``<.>`` (struct (f: NonEmptySeq<_>, x: NonEmptySeq<'T> ), [<Optional>]_output: NonEmptySeq<'U>, [<Optional>]_mthd: ZipApply) = Seq.map2 (<|) f x |> NonEmptySeq<_>.unsafeOfSeq
+    static member ``<.>`` (f: NonEmptySeq<_>, x: NonEmptySeq<'T>) = Seq.map2 (<|) f x |> NonEmptySeq<_>.unsafeOfSeq
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
-    static member ``<*>`` (struct (f: NonEmptySeq<_>, x: NonEmptySeq<'T> ), [<Optional>]_output: NonEmptySeq<'U>, [<Optional>]_mthd: ZipApply) = NonEmptySeq<_>.apply f x
+    static member ``<*>`` (f: NonEmptySeq<_>, x: NonEmptySeq<'T>) = NonEmptySeq<_>.apply f x
     
     static member Zip (x: NonEmptySeq<'T>, y: NonEmptySeq<'U>) = NonEmptySeq<_>.zip         x y
     static member (>>=) (source: NonEmptySeq<'T>, f: 'T -> NonEmptySeq<'U>) = NonEmptySeq<_>.collect f source : NonEmptySeq<'U>
@@ -93,8 +97,8 @@ type NonEmptySeq<'t> =
     static member Using (resource: 'T when 'T :> IDisposable, body: 'T -> NonEmptySeq<'U>) = seq { try for e in body resource do yield e finally if not (isNull (box resource)) then resource.Dispose () } |> NonEmptySeq<_>.unsafeOfSeq : NonEmptySeq<'U>
     static member inline (+) (x: _ NonEmptySeq             , y: _ NonEmptySeq) = NonEmptySeq<_>.append x y
 
+    (*
     #if !FABLE_COMPILER
-
     static member inline Traverse (t: NonEmptySeq<'T>, f: 'T -> '``Functor<'U>``, [<Optional>]_output: '``Functor<NonEmptySeq<'U>>``, [<Optional>]_impl: Default2) : '``Functor<NonEmptySeq<'U>>`` =
         #if TEST_TRACE
         Traces.add "Traverse NonEmptySeq: NonEmptySeq, 'T -> Functor<'U>"
@@ -141,7 +145,7 @@ type NonEmptySeq<'t> =
     
     #endif
 
-
+    *)
 
 
 

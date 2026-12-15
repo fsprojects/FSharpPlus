@@ -54,12 +54,14 @@ type Last<'t> = Last of Option<'t> with
     static member run (Last a) = a                                            : 't option
 
 
+(*
 #if !FABLE_COMPILER
 
-/// Numeric wrapper for multiplication monoid (*, 1)
+/// Numeric wrapper for multiplication monoid ( *, 1)
 [<Struct>]
 type Mult<'a> = Mult of 'a with    
     static member inline get_Zero () = Mult one
     static member inline (+) (Mult (x: 'n), Mult (y: 'n)) = Mult (x * y)
 
 #endif
+*)

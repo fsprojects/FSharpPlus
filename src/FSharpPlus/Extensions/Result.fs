@@ -4,6 +4,7 @@ namespace FSharpPlus
 [<RequireQualifiedAccess>]
 module Result =
     open FSharp.Core.CompilerServices
+    open System.Threading.Tasks
     
     /// Applies the wrapped value to the wrapped function when both are Ok and returns a wrapped result or the first Error.
     /// <param name="f">The function wrapped in an Ok or an Error.</param>
@@ -274,3 +275,13 @@ module Result =
         match source with
         | Ok _ -> Ok ()
         | Error e -> Error e
+
+    /// <summary>
+    /// Binds a result into a Task.
+    /// </summary>
+    /// <param name="binder">The function to bind if the result is Ok.</param>
+    /// <param name="source">The result to bind from.</param>
+    /// <returns>The resulting Task containing a result.</returns>
+    /// <remarks>This is a specialized version of bindInto for Task monad.</remarks>
+    let inline bindTask ([<InlineIfLambda>]binder: 'T -> Task<Result<'U, 'Error>>) (source: Result<'T, 'Error>) : Task<Result<'U, 'Error>> =
+        source |> either binder (Error >> Task.result)

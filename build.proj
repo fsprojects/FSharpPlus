@@ -5,11 +5,15 @@
 
   <Target Name="Build">
     <Exec Command='dotnet build src/FSharpPlus -c Release --version-suffix "$(VersionSuffix)" ' WorkingDirectory="$(RepoRootDir)" IgnoreStandardErrorWarningFormat="true" />
+    <Exec Command='dotnet build src/FSharpPlus.Abstractions -c Release --version-suffix "$(VersionSuffix)"' WorkingDirectory="$(RepoRootDir)" IgnoreStandardErrorWarningFormat="true" />
+    <Exec Command='dotnet build src/FSharpPlus.HKT -c Release --version-suffix "$(VersionSuffix)"' WorkingDirectory="$(RepoRootDir)" IgnoreStandardErrorWarningFormat="true" />
   </Target>
 
   <Target Name="Pack">
     <!-- <Exec Command='dotnet build src/FSharpPlus.TypeLevel/Providers -c Release - -version-suffix "$(VersionSuffix)" ' WorkingDirectory="$(RepoRootDir)" IgnoreStandardErrorWarningFormat="true" /> -->
     <Exec Command='dotnet pack src/FSharpPlus -c Release -o "$(NupkgsDir)" --version-suffix "$(VersionSuffix)" ' WorkingDirectory="$(RepoRootDir)" IgnoreStandardErrorWarningFormat="true" />
+    <Exec Command='dotnet pack src/FSharpPlus.Abstractions -c Release -o "$(NupkgsDir)" --version-suffix "$(VersionSuffix)"' WorkingDirectory="$(RepoRootDir)" IgnoreStandardErrorWarningFormat="true" />
+    <Exec Command='dotnet pack src/FSharpPlus.HKT -c Release -o "$(NupkgsDir)" --version-suffix "$(VersionSuffix)"' WorkingDirectory="$(RepoRootDir)" IgnoreStandardErrorWarningFormat="true" />
     <!-- <Exec Command='dotnet pack src/FSharpPlus.TypeLevel -c Release -o "$(NupkgsDir)" - -version-suffix "$(VersionSuffix)" ' WorkingDirectory="$(RepoRootDir)" IgnoreStandardErrorWarningFormat="true" /> -->
   </Target>
 
