@@ -69,3 +69,20 @@ type Listen = static member inline Invoke (m: '``MonadWriter<'Monoid,'T>``)     
 type Pass   = static member inline Invoke (m: '``MonadWriter<'Monoid,('T * ('Monoid -> 'Monoid))>``) : '``MonadWriter<'Monoid,'T>``             = (^``MonadWriter<'Monoid,'T>``             : (static member Pass   : _ -> _) m)
 
 #endif
+
+
+// Multilayered monads
+
+open FSharpPlus.Control
+
+type BindInto =
+    static member inline BindInto (source: option<'T> , [<InlineIfLambda>]binder: 'T -> '``Monad<option<'U>>``)  : _ -> '``Monad<option<'U>>``  = fun (result: 'U option -> _) -> source |> Option.either binder (fun () -> result None)
+    static member inline BindInto (source: voption<'T>, [<InlineIfLambda>]binder: 'T -> '``Monad<voption<'U>>``) : _ -> '``Monad<voption<'U>>`` = fun (result: 'U voption -> _) -> source |> ValueOption.either binder (fun () -> result ValueNone)
+    static member inline BindInto (source: Result<'T, 'Error>, [<InlineIfLambda>]binder: 'T -> '``Monad<Result<'U, 'Error>>``)  : _ -> '``Monad<Result<'U, 'Error>>`` = fun (result: Result<'U, 'Error> -> _) -> source |> Result.either binder (Error >> result)
+    static member inline BindInto (source: Choice<'T, 'Error>, [<InlineIfLambda>]binder: 'T -> '``Monad<Choice<'U, 'Error>>``)  : _ -> '``Monad<Choice<'U, 'Error>>`` = fun (result: Choice<'U, 'Error> -> _) -> source |> Choice.either binder (Choice2Of2 >> result)
+    static member inline BindInto (source: List<'T>, [<InlineIfLambda>]binder: 'T -> '``Monad<List<'U>>``) : _ -> '``Monad<List<'U>>`` = fun (result: List<'U> -> _) ->  List.foldBack (fun x xs -> Bind.Invoke x (fun x' -> Bind.Invoke xs (fun xs' -> result (x' @ xs')))) (List.map binder source) (result [])
+    static member inline BindInto (source: 'T []   , [<InlineIfLambda>]binder: 'T -> '``Monad<'U []>``)    : _ -> '``Monad<'U []>``    = fun (result: 'U [] -> _) -> Array.foldBack (fun x xs -> Bind.Invoke x (fun x' -> Bind.Invoke xs (fun xs' -> result (Array.append x' xs')))) (Array.map binder source) (result [||])
+
+    static member inline Invoke result (binder: 'T -> '``Monad<'U>``) (source: '``Monad<'T>``) : '``Monad<'U>`` =
+        let inline call_2 (_: ^a, b: ^b, _: ^c, f: ^f) = ((^a or ^b or ^c) : (static member BindInto : _*_ -> _) b, f)
+        call_2 (Unchecked.defaultof<BindInto>, source, Unchecked.defaultof<'``Monad<'U>``>, binder) result

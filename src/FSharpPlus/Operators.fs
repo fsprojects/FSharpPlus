@@ -3,8 +3,6 @@ namespace FSharpPlus
 open System
 open FSharpPlus.Control
 
-#nowarn "0077" // Member constraints with the name 'set_Item' ...
-
 /// Generic functions and operators
 [<AutoOpenAttribute>]
 module Operators =
@@ -185,7 +183,7 @@ module Operators =
     /// </summary>
     /// <category index="1">Functor</category>
     let inline (<!|) (value: 'U) (source: '``Functor<'T>``) : '``Functor<'U>`` = Map.Invoke (fun _ -> value) source
-    
+
     /// <summary>
     /// Un-zips (un-tuple) two functors.
     /// </summary>
@@ -200,15 +198,6 @@ module Operators =
     /// </remarks>
     /// <category index="1">Functor</category>
     let inline zip (source1: '``ZipFunctor<'T1>``) (source2: '``ZipFunctor<'T2>``) : '``ZipFunctor<'T1 * 'T2>`` = Zip.Invoke source1 source2
-
-    /// <summary>
-    /// Zips (tuple) three functors.
-    /// </summary>
-    /// <remarks>
-    /// For collections, if one collection is shorter, excess elements are discarded from the right end of the longer collection.
-    /// </remarks>
-    /// <category index="1">Functor</category>
-    let inline zip3 (source1: '``ZipFunctor<'T1>``) (source2: '``ZipFunctor<'T2>``) (source3: '``ZipFunctor<'T3>``) : '``ZipFunctor<'T1 * 'T2 * 'T3>`` = Zip3.Invoke source1 source2 source3
 
     // Applicative ------------------------------------------------------------
     
@@ -871,17 +860,6 @@ module Operators =
     /// </summary>
     /// <category index="16">Indexable</category>
     let inline tryItem (n: 'K) (source: '``Indexed<'T>``) : 'T option = TryItem.Invoke n source
-
-    /// <summary>
-    /// Mutates an item at the given key/index.
-    /// </summary>
-    /// <param name="item">The key/index where to set the value.</param>
-    /// <param name="value">The value to set.</param>
-    /// <param name="source">The input collection.</param>
-    /// <returns>unit</returns>
-    /// <remarks>This function requires that the source type has a mutable indexer.</remarks>
-    /// <category index="16">Indexable</category>
-    let inline setItem (item: 'K) (value: 'T) (source: ^``Indexed<'T>``) = (^``Indexed<'T>`` : (member set_Item : 'K -> 'T -> unit) (source, item, value))
 
     /// <summary>
     /// Maps with access to the index.
