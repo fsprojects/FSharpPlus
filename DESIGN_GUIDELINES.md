@@ -53,21 +53,7 @@ Not all API redundancy is equivalent.
 
 **Vertical redundancy** consists of exposing the same operation at both generic and concrete levels. This can be desirable, particularly given the limitations of F# type inference.
 
-Generic functions whose return type determines the target abstraction may require explicit type annotations. Explicit type arguments are not necessarily a convenient alternative when multiple type parameters are involved.
-
-Concrete module functions provide a natural way to resolve the target abstraction while preserving inference of the remaining types.
-
-#### Maintain consistency across abstraction levels
-
-When an operation is exposed at both generic and concrete levels, its name, argument order and semantics should remain consistent wherever possible.
-
-For example, consider a hypothetical operation:
-
-```fsharp
-resultWhen predicate x
-```
-
-At first sight, this operation may appear redundant with the composition:
+Consider, for example, a hypothetical operation `resultWhen`, which may initially appear redundant with the composition:
 
 ```fsharp
 result >> filter predicate
@@ -82,20 +68,40 @@ let inline resultWhen predicate x =
 
 requires only an Alternative abstraction, whereas the composition additionally requires a filtering operation. The two implementations may also differ in their evaluation semantics.
 
-Exposing the operation consistently across concrete modules:
+This provides a justification for introducing the generic operation, but does not necessarily justify introducing its concrete counterparts. For those, type inference ergonomics becomes an important consideration.
+
+Generic functions whose return type determines the target abstraction may require explicit type annotations. In some cases, explicit type arguments provide a convenient solution, as with:
 
 ```fsharp
-Option.resultWhen
-List.resultWhen
-Seq.resultWhen
-Array.resultWhen
+tryParse<int> "42"
 ```
 
-allows the caller to select the target abstraction through module qualification without explicitly annotating the return type or specifying multiple type arguments.
+Here, a single type argument identifies the desired type.
 
-The justification for these concrete counterparts is therefore not necessarily to avoid composition, but to improve type inference and usability.
+However, this approach is less convenient for operations such as `resultWhen`, where both the element type and the resulting container type are generic. The caller generally wants to specify only the container type constructor while leaving the element type inferred.
+
+F# does not natively support passing a type constructor alone as a generic type argument.
+
+Concrete module functions provide a natural solution:
+
+```fsharp
+42 |> Option.resultWhen predicate
+42 |> List.resultWhen predicate
+42 |> Seq.resultWhen predicate
+42 |> Array.resultWhen predicate
+```
+
+Module qualification resolves the target abstraction while preserving inference of the element type.
+
+The justification for exposing these concrete counterparts is therefore independent of the justification for introducing the generic operation itself.
+
+#### Maintain consistency across abstraction levels
+
+When an operation is exposed at both generic and concrete levels, its name, argument order and semantics should remain consistent wherever possible.
 
 Module qualification should serve as a means of selecting a concrete implementation without requiring users to learn a different vocabulary.
+
+Exposing concrete counterparts of generic operations is not necessarily a violation of API minimalism. It can compensate for limitations of the language's type system and inference mechanisms without introducing new concepts.
 
 #### Guiding principle
 
