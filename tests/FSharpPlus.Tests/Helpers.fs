@@ -6,10 +6,10 @@ open NUnit.Framework
 open FSharpPlus
 open FSharpPlus.Control
 
-let areEqual (x:'t) (y:'t) = Assert.AreEqual (x, y)
-let areStEqual x y = Assert.IsTrue( (x = y), sprintf "Expected %A to be structurally equal to %A" x y)
-let areEquivalent (x:IEnumerable) (y:IEnumerable) = CollectionAssert.AreEquivalent (x, y)
-let require (x: bool) (msg: string) = Assert.IsTrue (x, msg)
+let areEqual (x:'t) (y:'t) = Assert.That (x, Is.EqualTo y)
+let areStEqual x y = Assert.That ((x = y), Is.True, sprintf "Expected %A to be structurally equal to %A" x y)
+let areEquivalent (x:IEnumerable) (y:IEnumerable) = Assert.That (x, Is.EquivalentTo y)
+let require (x: bool) (msg: string) = Assert.That (x, Is.True, msg)
 
 module SideEffects =
     let private effects = ResizeArray<string> []

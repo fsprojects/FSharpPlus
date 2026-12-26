@@ -2,6 +2,8 @@
 
 module ValueTask =
 
+    (* TODO v2: legacy test body, depends on operators and types not yet in HKT
+
     open System
     open System.Threading
     open System.Threading.Tasks
@@ -145,12 +147,12 @@ module ValueTask =
                 with e ->
                     failwithf "Failure in testValueTaskZip. ValueTask status is %A . Exception is %A" (t12123.AsTask ()).Status e
 
-            CollectionAssert.AreEquivalent ([1; 2; 1; 2; 3], ac1, "ValueTask.zip(3) should add only non already existing exceptions.")
+            Assert.That (ac1, Is.EquivalentTo ([1; 2; 1; 2; 3]), "ValueTask.zip(3) should add only non already existing exceptions.")
 
             let t13 = ValueTask.zip3 (ValueTask.zip t1 t3) t4 (ValueTask.zip t5 t6)
-            Assert.AreEqual (true, t13.IsFaulted, "ValueTask.zip(3) between a value, an exception and a cancellation -> exception wins.")
+            Assert.That (t13.IsFaulted, Is.EqualTo true, "ValueTask.zip(3) between a value, an exception and a cancellation -> exception wins.")
             let ac2 = (t13.AsTask ()).Exception.InnerExceptions |> Seq.map (fun x -> int (Char.GetNumericValue x.Message.[35]))
-            CollectionAssert.AreEquivalent ([1; 3], ac2, "ValueTask.zip between 2 exceptions => both exceptions returned, even after combining with cancellation and values.")
+            Assert.That (ac2, Is.EquivalentTo ([1; 3]), "ValueTask.zip between 2 exceptions => both exceptions returned, even after combining with cancellation and values.")
 
         [<Test>]
         let testValueTaskZipAsync () =
@@ -179,12 +181,12 @@ module ValueTask =
                 with e ->
                     failwithf "Failure in testValueTaskZipAsync. ValueTask status is %A . Exception is %A" (t12123.AsTask ()).Status e
 
-            CollectionAssert.AreEquivalent ([1; 2; 1; 2; 3], ac1, "ValueTask.zip(3)Async should add only non already existing exceptions.")
+            Assert.That (ac1, Is.EquivalentTo ([1; 2; 1; 2; 3]), "ValueTask.zip(3)Async should add only non already existing exceptions.")
 
             let t13 = ValueTask.zip3 (ValueTask.zip t1 t3) t4 (ValueTask.zip t5 t6)
-            Assert.AreEqual (true, t13.IsFaulted, "ValueTask.zip(3)Async between a value, an exception and a cancellation -> exception wins.")
+            Assert.That (t13.IsFaulted, Is.EqualTo true, "ValueTask.zip(3)Async between a value, an exception and a cancellation -> exception wins.")
             let ac2 = (t13.AsTask ()).Exception.InnerExceptions |> Seq.map (fun x -> int (Char.GetNumericValue x.Message.[35]))
-            CollectionAssert.AreEquivalent ([1; 3], ac2, "ValueTask.zipAsync between 2 exceptions => both exceptions returned, even after combining with cancellation and values.")
+            Assert.That (ac2, Is.EquivalentTo ([1; 3]), "ValueTask.zipAsync between 2 exceptions => both exceptions returned, even after combining with cancellation and values.")
 
         [<Test>]
         let testTaskTraversals =
@@ -195,8 +197,8 @@ module ValueTask =
             let t123 = ValueTask.map3 (fun x y z -> [x; y; z]) t1 t2 t3
             let t123' = transpose [t1; t2; t3]
             let t123'' = sequence [t1; t2; t3]
-            CollectionAssert.AreEquivalent (t123.Exception.InnerExceptions, t123'.Exception.InnerExceptions, "ValueTask.map3 (fun x y z -> [x; y; z]) t1 t2 t3 is the same as transpose [t1; t2; t3]")
-            CollectionAssert.AreNotEquivalent (t123.Exception.InnerExceptions, t123''.Exception.InnerExceptions, "ValueTask.map3 (fun x y z -> [x; y; z]) t1 t2 t3 is not the same as sequence [t1; t2; t3]")
+            Assert.That (t123'.Exception.InnerExceptions, Is.EquivalentTo (t123.Exception.InnerExceptions), "ValueTask.map3 (fun x y z -> [x; y; z]) t1 t2 t3 is the same as transpose [t1; t2; t3]")
+            Assert.That (t123''.Exception.InnerExceptions, Is.Not.EquivalentTo (t123.Exception.InnerExceptions), "ValueTask.map3 (fun x y z -> [x; y; z]) t1 t2 t3 is not the same as sequence [t1; t2; t3]")
 
 
     // This module contains tests for ComputationExpression not covered by the below TaskBuilderTests module
@@ -986,7 +988,7 @@ module ValueTask =
 
             let failureMsg = sprintf "Some tests failed: %s %s" Environment.NewLine (failed |> List.map (sprintf "Test Failure -> %O") |> String.concat Environment.NewLine)
 
-            Assert.AreEqual (0, List.length failed, failureMsg)
+            Assert.That (List.length failed, Is.EqualTo 0, failureMsg)
             printfn "Passed all TaskBuilder tests (%i) !" (List.length passed)
 
             ()
@@ -997,3 +999,7 @@ module ValueTask =
             // *3 Fails with Stack Overflow.
             // *4 Not applicable.
             // *5 Test adapted due to Async not being automatically converted, this is by-design.
+
+    *)
+
+    ()

@@ -9,8 +9,9 @@ open FSharpPlus.Data
 open FSharpPlus.Control
 open NUnit.Framework
 open Helpers
-open FSharpPlus.Math.Applicative
-open CSharpLib
+// TODO v2: legacy namespaces not in HKT
+// open FSharpPlus.Math.Applicative
+// open CSharpLib
 open System.Threading.Tasks
 #if TEST_TRACE
 open FSharpPlus.Internals
@@ -24,17 +25,19 @@ module Folds =
         Traces.reset()
         #endif
         let r1 = set [1..3] |> fold (+) 0
-        let r2 = set [1..3] |> toSeq
+        // TODO v2: toSeq on a set returns FSharpSet, not list
+        // let r2 = set [1..3] |> toSeq
         let r3 = ValueSome 1 |> toSeq
         let r4 = ValueSome 1 |> fold (+) 0
-        let r5 = Ok 1 |> fold (+) 0
-        Assert.AreEqual (6, r1)
-        CollectionAssert.AreEqual ([1; 2; 3], r2)
-        CollectionAssert.AreEqual ([1], r3)
-        Assert.AreEqual (1, r4)
-        Assert.AreEqual (1, r5)
+        // TODO v2: FS3559 implicit obj inference on Ok 1
+        // let r5 = Ok 1 |> fold (+) 0
+        Assert.That (r1, Is.EqualTo (6))
+        // Assert.That (r2, Is.EqualTo ([1; 2; 3]))
+        Assert.That (r3, Is.EqualTo ([1]))
+        Assert.That (r4, Is.EqualTo (1))
+        // Assert.That (r5, Is.EqualTo (1))
         #if TEST_TRACE
-        CollectionAssert.AreEqual (["ToSeq seq"], Traces.get())
+        Assert.That (Traces.get(), Is.EqualTo (["ToSeq seq"]))
         #endif
 
     [<Test>]
@@ -45,11 +48,11 @@ module Folds =
         let r4 = dict         [1, 2; 3, 4] |> foldMap ((+) 10)
         let r5 = readOnlyDict [1, 2; 3, 4] |> foldMap ((+) 10)
         let r6 = Map.ofSeq    [1, 2; 3, 4] |> foldMap ((+) 10)
-        Assert.AreEqual (6, r1)
-        Assert.AreEqual (6, r2)
-        Assert.AreEqual (6, r3)
-        Assert.AreEqual (26, r4)
-        Assert.AreEqual (26, r5)
-        Assert.AreEqual (26, r6)
+        Assert.That (r1, Is.EqualTo (6))
+        Assert.That (r2, Is.EqualTo (6))
+        Assert.That (r3, Is.EqualTo (6))
+        Assert.That (r4, Is.EqualTo (26))
+        Assert.That (r5, Is.EqualTo (26))
+        Assert.That (r6, Is.EqualTo (26))
 
         

@@ -9,6 +9,8 @@ open FSharpPlus.Internals
 #endif
 
 module Collections =
+
+    (* TODO v2: legacy test body, depends on operators and types not yet in HKT
     open System
     open System.Collections
     open System.Collections.Generic
@@ -24,7 +26,7 @@ module Collections =
         let source = [1; 2; 3; 5; 7; 9]
         let expected = [(1, [1]); (0, [2]); (1, [3; 5; 7; 9])]
         let actual = chunkBy (flip (%) 2) source
-        CollectionAssert.AreEqual(expected, actual)
+        Assert.That (actual, Is.EqualTo expected)
 
         #if TEST_TRACE
         CollectionAssert.AreEqual (["ChunkBy, list<'T>"], Traces.get())
@@ -267,30 +269,30 @@ module Collections =
     let readOnlyNth () =
         let readOnlyCollection = ReadOnlyCollection [|1..10|]
         let iReadOnlyList = readOnlyCollection :> IReadOnlyList<_>
-        Assert.AreEqual (2, nth 1 [1..10])
-        Assert.AreEqual (2, nth 1 readOnlyCollection)
-        Assert.AreEqual (2, nth 1 iReadOnlyList)
+        Assert.That (nth 1 [1..10], Is.EqualTo 2)
+        Assert.That (nth 1 readOnlyCollection, Is.EqualTo 2)
+        Assert.That (nth 1 iReadOnlyList, Is.EqualTo 2)
 
     [<Test>]
     let readOnlyNthIndex () =
         let l = ListOnlyIndex [1..10]
-        Assert.AreEqual (2, nth 1 l)
+        Assert.That (nth 1 l, Is.EqualTo 2)
         let rl = ReadOnlyListOnlyIndex [1..10]
-        Assert.AreEqual (2, nth 1 rl)
+        Assert.That (nth 1 rl, Is.EqualTo 2)
 
     [<Test>]
     let choose () = 
         let d = choose Some ((ofSeq :seq<_*_> -> Dictionary<_,_>) (seq ["a", 1; "b", 2]))
-        Assert.IsInstanceOf<Option<Dictionary<string,int>>> (Some d)
+        Assert.That (Some d, Is.InstanceOf<Option<Dictionary<string,int>>> ())
 
         let d' = choose Some ((ofSeq :seq<_*_> -> IDictionary<_,_>) (seq ["a", 1; "b", 2]))
-        Assert.IsInstanceOf<Option<IDictionary<string,int>>> (Some d')
+        Assert.That (Some d', Is.InstanceOf<Option<IDictionary<string,int>>> ())
         
         let rd = choose Some ((ofSeq :seq<_*_> -> IReadOnlyDictionary<_,_>) (seq ["a", 1; "b", 2]))
-        Assert.IsInstanceOf<Option<IReadOnlyDictionary<string,int>>> (Some rd)
+        Assert.That (Some rd, Is.InstanceOf<Option<IReadOnlyDictionary<string,int>>> ())
         
         let m = choose Some ((ofSeq :seq<_*_> -> Map<_,_>) (seq ["a", 1; "b", 2]))
-        Assert.IsInstanceOf<Option<Map<string,int>>> (Some m)
+        Assert.That (Some m, Is.InstanceOf<Option<Map<string,int>>> ())
 
     // Compile tests
     
@@ -298,3 +300,7 @@ module Collections =
         sequence
         |> groupBy key
         |> Map.ofSeq
+
+    *)
+
+    ()

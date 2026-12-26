@@ -22,8 +22,8 @@ module VectorTests =
         let v = vector ((fun i -> i + 1), (fun i -> i * 2))
         let u = vector (2, 3)
         let vu = v <*> u
-        NUnit.Framework.Assert.IsInstanceOf<Option<Vector<int,S<S<Z>>>>> (Some vu)
-        CollectionAssert.AreEqual ([|3; 6|], Vector.toArray vu)
+        Assert.That (Some vu, Is.InstanceOf<Option<Vector<int,S<S<Z>>>>> ())
+        Assert.That (Vector.toArray vu, Is.EqualTo [|3; 6|])
 
     [<Test>]
     let satisfiesApplicativeLaws() =

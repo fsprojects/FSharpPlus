@@ -1,11 +1,37 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Plain console runner (no test framework). Exit code 1 if any check fails. See Directory.Build.props for flags. -->
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-  </PropertyGroup>
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <Compile Include="Check.fs" />
-    <Compile Include="CoreTests.fs" />
+    <Compile Include="Helpers.fs" />
+    <Compile Include="Data.fs" />
+    <Compile Include="General.fs" />
+    <Compile Include="Applicatives.fs" />
+    <Compile Include="Monads.fs" />
+    <Compile Include="Splits.fs" />
+    <Compile Include="Monoid.fs" />
+    <Compile Include="Parsing.fs" />
+    <Compile Include="Folds.fs" />
+    <Compile Include="Traversals.fs" />
+    <Compile Include="Indexables.fs" />
+    <Compile Include="Collections.fs" />
+    <Compile Include="Validations.fs" />
+    <Compile Include="Task.fs" />
+    <Compile Include="ValueTask.fs" />
+    <Compile Include="Asyncs.fs" />
+    <Compile Include="Free.fs" />
+    <Compile Include="SeqT.fs" />
+    <Compile Include="ComputationExpressions.fs" />
+    <Compile Include="Lens.fs" />
+    <Compile Include="Extensions.fs" />
+    <Compile Include="BifoldableTests.fs" />
+    <!--
+    <Compile Include="Matrix.fs" />
+    <Compile Include="TypeLevel.fs" />
+    -->
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.NUnit" Version="3.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NUnit" Version="4.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\FSharpPlus.HKT\FSharpPlus.HKT.fsproj" />

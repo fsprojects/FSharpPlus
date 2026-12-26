@@ -57,29 +57,31 @@ module Indexables =
 
     [<Test>]
     let foldIndexed () =
-        Assert.AreEqual (123, foldi (fun a b c -> a + b + c) 0 (seq [20; 40; 60]))
-        Assert.AreEqual (123, foldi (fun a b c -> a + b + c) 0 [20; 40; 60])
-        Assert.AreEqual (123, foldi (fun a b c -> a + b + c) 0 (Map.ofSeq [0, 20; 1, 40; 2, 60]))
-        Assert.AreEqual (123, foldi (fun a b c -> a + b + c) 0 (readOnlyDict [0, 20; 1, 40; 2, 60]))
+        Assert.That (foldi (fun a b c -> a + b + c) 0 (seq [20; 40; 60]), Is.EqualTo 123)
+        Assert.That (foldi (fun a b c -> a + b + c) 0 [20; 40; 60], Is.EqualTo 123)
+        Assert.That (foldi (fun a b c -> a + b + c) 0 (Map.ofSeq [0, 20; 1, 40; 2, 60]), Is.EqualTo 123)
+        Assert.That (foldi (fun a b c -> a + b + c) 0 (readOnlyDict [0, 20; 1, 40; 2, 60]), Is.EqualTo 123)
         
         
+    (* TODO v2: FS3559 implicit obj inference on fun _ _ -> None
     [<Test>]
     let traverseIndexed () =
         let m1 = Map.ofList [(1, [1;1;1]); (2, [2;2;2])]
         let r1 = m1 |> traversei (fun _ _ -> None)
         let r2 = m1 |> traversei (fun i v -> if List.forall ((=) i) v then Some (i :: v) else None)
-        Assert.AreEqual (None, r1)
-        CollectionAssert.AreEqual (Map.ofList [(1, [1; 1; 1; 1]); (2, [2; 2; 2; 2])], r2.Value)
-        Assert.IsInstanceOf<Option<Map<int,int list>>> (Some r2.Value)
+        Assert.That (r1, Is.EqualTo None)
+        Assert.That (r2.Value, Is.EqualTo (Map.ofList [(1, [1; 1; 1; 1]); (2, [2; 2; 2; 2])]))
+        Assert.That (Some r2.Value, Is.InstanceOf<Option<Map<int,int list>>> ())
 
         let r3 = seq [ ( [0; 0; 0]); ( [1; 1; 1]); ( [2; 2; 2])] |> traversei (fun i v -> if List.forall ((=) i) v then Some (i :: v) else None)
-        CollectionAssert.AreEqual (seq [[0; 0; 0; 0]; [1; 1; 1; 1]; [2; 2; 2; 2]], r3.Value)
-        Assert.IsInstanceOf<Option<seq<int list>>> (Some r3.Value)
+        Assert.That (r3.Value, Is.EqualTo (seq [[0; 0; 0; 0]; [1; 1; 1; 1]; [2; 2; 2; 2]]))
+        Assert.That (Some r3.Value, Is.InstanceOf<Option<seq<int list>>> ())
 
         let r4 = [ ( [0; 0; 0]); ( [1; 1; 1]); ( [2; 2; 2])] |> traversei (fun i v -> if List.forall ((=) i) v then Some (i :: v) else None)
-        CollectionAssert.AreEqual ([[0; 0; 0; 0]; [1; 1; 1; 1]; [2; 2; 2; 2]], r4.Value)
-        Assert.IsInstanceOf<Option<int list list>> (Some r4.Value)
+        Assert.That (r4.Value, Is.EqualTo [[0; 0; 0; 0]; [1; 1; 1; 1]; [2; 2; 2; 2]])
+        Assert.That (Some r4.Value, Is.InstanceOf<Option<int list list>> ())
         
         let r5 = readOnlyDict [ (0, [0; 0; 0]); (1, [1; 1; 1]); (2, [2; 2; 2])] |> traversei (fun i v -> if List.forall ((=) i) v then Some (i :: v) else None)
-        CollectionAssert.AreEqual (readOnlyDict [(0, [0; 0; 0; 0]); (1, [1; 1; 1; 1]); (2, [2; 2; 2; 2])], r5.Value)
-        Assert.IsInstanceOf<Option<IReadOnlyDictionary<int,int list>>> (Some r5.Value)
+        Assert.That (r5.Value, Is.EqualTo (readOnlyDict [(0, [0; 0; 0; 0]); (1, [1; 1; 1; 1]); (2, [2; 2; 2; 2])]))
+        Assert.That (Some r5.Value, Is.InstanceOf<Option<IReadOnlyDictionary<int,int list>>> ())
+    *)

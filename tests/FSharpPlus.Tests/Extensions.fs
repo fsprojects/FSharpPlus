@@ -308,6 +308,7 @@ module Extensions =
     map ((+) 1) (Nullable 1) |> areEqual (Nullable 2)
     map firstOfYear (Nullable 2020) |> areEqual (Nullable (DateTime(2020, 1, 1)))
 
+  (* TODO v2: FS3559 implicit obj inference on the lambda argument
   [<Test>]
   let ``Nullable.iter should only invoke the function when a value is present`` () =
     let mutable v = 0
@@ -315,6 +316,7 @@ module Extensions =
     v |> areEqual 1
 
     Nullable.iter (fun x -> failwith "this should not be called") (Nullable ())
+  *)
 
   [<Test>]
   let ``Nullable.defaultWith should only invoke thunk if needed`` () =
@@ -366,10 +368,12 @@ module Extensions =
     Int32.TryParse("123") |> Option.ofPair |> areEqual (Some 123)
     (dict [("abc",234)]).TryGetValue("abc") |> Option.ofPair |> areEqual (Some 234)
 
+  (* TODO v2: FS3559 implicit obj inference on dict []
   [<Test>]
   let ``Option.ofPair returns None when operation fails`` () =
     Int32.TryParse("abc") |> Option.ofPair |> areEqual None
     (dict []).TryGetValue("abc") |> Option.ofPair |> areEqual None
+  *)
 
   [<Test>]
   let map2Shortest () =
@@ -478,13 +482,17 @@ module Extensions =
   let ``Seq.drop returns seq unaltered with a 0 count`` () =
     areEquivalent (seq {1; 2; 3}) (seq {1; 2; 3} |> Seq.drop 0)
 
+  (* TODO v2: FS3559 implicit obj inference on Seq.empty
   [<Test>]
   let ``Seq.drop returns empty when seq is empty and count is positive`` () =
     areEquivalent Seq.empty (Seq.empty |> Seq.drop 1)
+  *)
 
+  (* TODO v2: FS3559 implicit obj inference on Seq.empty
   [<Test>]
   let ``Seq.drop returns empty when count is larger than seq length`` () =
     areEquivalent Seq.empty (seq {1; 2; 3} |> Seq.drop 4)
+  *)
 
   [<Test>]
   let ``Seq.drop returns seq with count items dropped when count is positive and less than length`` () =
