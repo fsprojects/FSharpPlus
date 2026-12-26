@@ -31,6 +31,7 @@ jobs:
       uses: szenius/set-timezone@v1.2
       with:
         timezoneWindows: "Nepal Standard Time"
+        timezoneLinux: "Asia/Kathmandu"
     - name: Test with dotnet
       run: dotnet test build.proj -v n
 
