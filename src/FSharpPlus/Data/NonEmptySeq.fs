@@ -34,7 +34,7 @@ type NonEmptySeq<'t> =
     static member private lift3 f x1 x2 x3 =
         NonEmptySeq<_>.allPairs x2 x3
         |> NonEmptySeq<_>.allPairs x1
-        |> NonEmptySeq<_>.map (fun x -> (fst (snd x), snd (snd x), fst x))
+        |> NonEmptySeq<_>.map (fun x -> (fst x, fst (snd x), snd (snd x)))
         |> NonEmptySeq<_>.map (fun (x, y, z) -> f x y z)
 
     static member private zip (source1: NonEmptySeq<_>) (source2: NonEmptySeq<_>) = Seq.zip source1 source2 |> NonEmptySeq<_>.unsafeOfSeq
@@ -1246,10 +1246,10 @@ module NonEmptySeq =
     /// <param name="x3">Third NonEmptySeq.</param>
     ///
     /// <returns>NonEmptySeq with values returned from mapping function.</returns>
-    let lift3 f x1 x2 x3 =
+    let lift3 (f: 'T1 -> 'T2 -> 'T3 -> 'U) (x1: NonEmptySeq<'T1>) (x2: NonEmptySeq<'T2>) (x3: NonEmptySeq<'T3>) : NonEmptySeq<'U> =
         allPairs x2 x3
         |> allPairs x1
-        |> map (fun x -> (fst (snd x), snd (snd x), fst x))
+        |> map (fun x -> (fst x, fst (snd x), snd (snd x)))
         |> map (fun (x, y, z) -> f x y z)
 
     let replace (oldValue: NonEmptySeq<'T>) (newValue: NonEmptySeq<'T>) (source: NonEmptySeq<'T>) : NonEmptySeq<'T> =

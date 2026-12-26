@@ -1868,6 +1868,29 @@ module lift3 =
         |> areEqual (NonEmptySeq.ofList[30; 41; 34; 45; 31; 42; 35; 46])
     
     [<Test>]
+    let NonEmptySeqLift3KeepsArgumentOrder () =
+        let tuple3 a b c = a, b, c
+        let one x = NonEmptySeq.singleton x
+        NonEmptySeq.lift3 tuple3 (one 1) (one 2) (one 3) |> Seq.toList |> areEqual [1, 2, 3]
+        lift3 tuple3 (one 1) (one 2) (one 3) |> Seq.toList |> areEqual [1, 2, 3]
+
+    [<Test>]
+    let NonEmptySeqLift3WithDifferentTypes () =
+        let tuple3 (a: int) (b: string) (c: bool) = a, b, c
+        let x = NonEmptySeq.singleton 1
+        let y = NonEmptySeq.singleton "a"
+        let z = NonEmptySeq.singleton true
+        NonEmptySeq.lift3 tuple3 x y z |> Seq.toList |> areEqual [1, "a", true]
+        lift3 tuple3 x y z |> Seq.toList |> areEqual [1, "a", true]
+        let fromCE : NonEmptySeq<int * string * bool> =
+            applicative {
+                let! a = x
+                and! b = y
+                and! c = z
+                return (a, b, c) }
+        fromCE |> Seq.toList |> areEqual [1, "a", true]
+
+    [<Test>]
     let CorrectOverload () =
         let sumOfThree x y z = x + y + z
         
