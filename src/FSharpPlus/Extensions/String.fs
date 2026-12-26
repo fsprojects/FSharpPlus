@@ -270,8 +270,7 @@ module String =
             let length = String.length source
             while i < length && predicate source.[i] do
                 i <- i + 1
-            if i = 0 then ""
-            else source |> skip i
+            source |> skip i
 
     /// <summary>Gets the first char of the string, or
     /// <c>None</c> if the string is empty.</summary>
