@@ -286,6 +286,15 @@ module Extensions =
       areStEqual s (s |> String.toCodePoints |> String.ofCodePoints)
 
   [<Test>]
+  let ``String.skipWhile skips only the leading chars matching the predicate`` () =
+    let isA c = c = 'a'
+    areStEqual "bcd" (String.skipWhile isA "bcd")
+    areStEqual "bcd" (skipWhile isA "bcd")
+    areStEqual "bca" (String.skipWhile isA "aabca")
+    areStEqual "" (String.skipWhile isA "aaa")
+    areStEqual "" (String.skipWhile isA "")
+
+  [<Test>]
   let ``Array.lift2 should combine all arrays `` () =
     areStEqual [|11; 21; 31; 12; 22; 32|] (Array.lift2 (+) [|1;2|] [|10;20;30|])
 
