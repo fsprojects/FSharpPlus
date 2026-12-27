@@ -169,7 +169,7 @@ module Extensions =
                         let e = Unchecked.nonNull task.Exception
                         if e.InnerExceptions.Count = 1 then ec e.InnerExceptions[0]
                         else ec e
-                    elif task.IsCanceled then ec (TaskCanceledException ())
+                    elif task.IsCanceled then ec (TaskCanceledException task)
                     else sc task.Result)
                 |> ignore)
         
@@ -196,7 +196,7 @@ module Extensions =
                         let e = Unchecked.nonNull task.Exception
                         if e.InnerExceptions.Count = 1 then ec e.InnerExceptions[0]
                         else ec e
-                    elif task.IsCanceled then ec (TaskCanceledException ())
+                    elif task.IsCanceled then ec (TaskCanceledException task)
                     else sc ())
                 |> ignore)
         
