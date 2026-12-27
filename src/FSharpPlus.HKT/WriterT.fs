@@ -115,10 +115,10 @@ type WriterT<'``monad<'t * 'monoid>``> with
     static member inline CallCC (f: ('a->WriterT<Cont<'r,'t>>)->_) : WriterT<'``MonadCont<'r,'a*'b>``> =
         WriterT (CallCC.Invoke <| fun c -> WriterT.run (f (fun a -> WriterT <| c (a, getZero ()))))
        
-    static member inline get_Ask ()                     = WriterT.lift Ask.Invoke    : WriterT<'``MonadReader<'R,'R*'Monoid>``>
-    static member inline Local (WriterT m, f: 'R1->'R2) = WriterT (Local.Invoke f m) : WriterT<'``MonadReader<'R1,'T*'Monoid>``>
+    static member inline get_Ask ()                     = WriterT.lift (Ask.Invoke ()) : WriterT<'``MonadReader<'R,'R*'Monoid>``>
+    static member inline Local (WriterT m, f: 'R1->'R2) = WriterT (Local.Invoke f m)   : WriterT<'``MonadReader<'R1,'T*'Monoid>``>
 
-    static member inline get_Get () = WriterT.lift Get.Invoke          : WriterT<'``MonadState<'S,'S*'Monoid>``>
+    static member inline get_Get () = WriterT.lift (Get.Invoke ())     : WriterT<'``MonadState<'S,'S*'Monoid>``>
     static member inline Put (x: 'S) = x |> Put.Invoke |> WriterT.lift : WriterT<'``MonadState<'S,unit*'Monoid>``>
 
 #endif
