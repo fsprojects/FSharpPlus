@@ -138,7 +138,7 @@ module Vector =
     Array.init (RuntimeValue n) f |> unsafeCreate n
 
   // constants
-  let inline zero<'a, ^m, ^n
+  let inline zero<'a, ^m
                    when ^m: (static member RuntimeValue: ^m -> int)
                     and ^m: (static member Singleton: ^m -> ^m)
                     and (Zero or ^a): (static member Zero: ^a * Zero -> ^a)
@@ -292,7 +292,7 @@ module Vector =
       Array2D.init (RuntimeValue m) (RuntimeValue n) (fun i j ->
         unsafeGet i v1 * unsafeGet j v2
       )
-    Matrix<_, _, _>.UnsafeCreate(m, n, items)
+    Matrix<'a, ^m, ^n>.UnsafeCreate(m, n, items)
 
   let toRow (v: Vector<'a, 'n>) : Matrix<'a, S<Z>, 'n> = { Items = array2D [ v.Items ] }
   let toCol (v: Vector<'a, 'n>) : Matrix<'a, 'n, S<Z>> = { Items = array2D [ for x in v.Items -> [x] ] }

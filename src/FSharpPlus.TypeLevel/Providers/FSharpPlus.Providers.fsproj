@@ -1,50 +1,23 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup Condition="'$(CompilerTest)' == 'true'">
-    <FscToolPath>$(FSC_ToolPathCompilerBuild)</FscToolPath>
-    <FscToolExe>$(FSC_ExePathCompilerBuild)</FscToolExe>
-  </PropertyGroup>
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Type providers (TypeNat<n>, Matrix.Row/Col/Slice) for FSharpPlus.TypeLevel, which packs this dll (see AddProviderToPackage). -->
   <PropertyGroup>
-    <TargetFrameworks>net8.0</TargetFrameworks>
-    <Title>FSharpPlus.Providers</Title>
-    <AssemblyName>FSharpPlus.Providers</AssemblyName>
-    <AssemblyVersion>$(VersionPrefix).0</AssemblyVersion>
-    <FileVersion>$(VersionPrefix).0</FileVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <OtherFlags>--nowarn:0044 --warnon:1182 $(OtherFlags)</OtherFlags>
-    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
-    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
-    <GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
-    <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
-    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
-    <GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-
-    <!--
-      https://github.com/fsprojects/FSharp.TypeProviders.SDK/issues/408#issuecomment-2200299743
-      Make the consuming project compile on .NET 8 or later
-    -->
+    <!-- Consumers must reference the real assembly: https://github.com/fsprojects/FSharp.TypeProviders.SDK/issues/408#issuecomment-2200299743 -->
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
-
+    <!-- Same output folder as FSharpPlus.TypeLevel, so its pack target finds the provider. -->
     <BaseOutputPath>..\bin</BaseOutputPath>
-
-    <Configurations>Debug;Release;Fable</Configurations>
-
-    <Platforms>AnyCPU</Platforms>
-    <LangVersion Condition=" '$(Configuration)' == 'Fable'">5.0</LangVersion>
-    <DefineConstants Condition=" '$(Configuration)' == 'Fable'">$(DefineConstants);FABLE_COMPILER</DefineConstants>
+    <!-- For the vendored ProvidedTypes.fs (git submodule, can't take a #nowarn): 44 obsolete serialization, 3559 implicit obj. -->
+    <NoWarn>$(NoWarn);44;3559</NoWarn>
+    <WarningsAsErrors>$(WarningsAsErrors.Replace('3559', ''))</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../external/FSharp.TypeProviders.SDK/src/ProvidedTypes.fsi" />
-    <Compile Include="../../../external/FSharp.TypeProviders.SDK/src/ProvidedTypes.fs" />
+    <Compile Include="..\..\..\external\FSharp.TypeProviders.SDK\src\ProvidedTypes.fsi" />
+    <Compile Include="..\..\..\external\FSharp.TypeProviders.SDK\src\ProvidedTypes.fs" />
     <Compile Include="TypeNat.Provider.fs" />
     <Compile Include="Matrix.Provider.fs" />
     <Compile Include="TypeProviderAssembly.fs" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Update="FSharp.Core" Version="6.0.6" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../FSharpPlus.TypeLevel.fsproj" />
+    <ProjectReference Include="..\FSharpPlus.TypeLevel.fsproj" />
   </ItemGroup>
 </Project>

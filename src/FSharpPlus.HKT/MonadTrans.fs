@@ -3,9 +3,14 @@
 #if !FABLE_COMPILER
 
 open FSharpPlus
-
+open FSharpPlus.Data
 
 // MonadTrans
+
+[<AutoOpen>]
+module Extensions =
+    type Cont<'r,'t> with
+        static member inline Lift (m: '``Monad<'T>``) = Cont (Bind.Invoke m) : Cont<'``Monad<'R>``,'T>
 
 type Lift = static member inline Invoke (x: '``Monad<'T>``) = (^``MonadTrans<'Monad<'T>>`` : (static member Lift : _ -> ^``MonadTrans<'Monad<'T>>``) x)
 

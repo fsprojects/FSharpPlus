@@ -1,5 +1,25 @@
-<Project ToolsVersion="15.0">
-
+<Project>
+  <!--
+    Compiler settings required by this sketch (F# 11, .NET SDK 11.0.101, FSharp.Core 11.0.102):
+    - LangVersion preview: extension members solving SRTP constraints (F# 11.2, RFC FS-1043).
+      Without it, extension instances like `type Option<'t> with static member Bind ...` are ignored by SRTP.
+    - warnon 3559 as error: catches type variables silently inferred as obj. Inline K-level code
+      reinterprets memory with `retype`, so an obj default there corrupts memory instead of failing.
+      The warning fires where inline code is used, so tests must use every member with concrete types.
+    - nowarn 42: `retype` uses inline IL, by design.
+    - Visual Studio: Directory.Build.targets makes VS build with the SDK's compiler instead of its own
+      bundled one (VS 2026 18.12 bundles F# 15.2.200-rc2, which infers obj where the SDK's doesn't).
+      FSharp.Core is pinned because VS's restore otherwise picks FSharp.Core 10.0.101, which lacks
+      AllowOverloadOnReturnType. global.json pins the SDK.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <OtherFlags>$(OtherFlags) --warnon:3559</OtherFlags>
+    <WarningsAsErrors>$(WarningsAsErrors);3559</WarningsAsErrors>
+    <NoWarn>$(NoWarn);42</NoWarn>
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
+  </PropertyGroup>
   <PropertyGroup>
     <RepositoryUrl>https://github.com/fsprojects/FSharpPlus</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -15,7 +35,7 @@
     <PackageTags>f# FSharp Applicative Monad MonadTransformer Arrow Overloading</PackageTags>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <VersionPrefix>1.9.1</VersionPrefix>
+    <VersionPrefix>2.0.0</VersionPrefix>
     <VersionSuffix></VersionSuffix>
     <Version Condition=" '$(VersionSuffix)' != '' ">$(VersionPrefix)-$(VersionSuffix)</Version>
     <Version Condition=" '$(VersionSuffix)' == '' ">$(VersionPrefix)</Version>
@@ -25,6 +45,7 @@
     <FsDocsLicenseLink>https://github.com/fsprojects/FSharpPlus/blob/master/LICENSE.md</FsDocsLicenseLink>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="FSharp.Core" Version="11.0.102" />
     <None Include="$(MSBuildThisFileDirectory)/docsrc/content/img/logo.png" Pack="true" PackagePath="\"/>
     <None Include="$(MSBuildThisFileDirectory)/README.md" Pack="true" PackagePath="\"/>
   </ItemGroup>
@@ -32,7 +53,6 @@
   <PropertyGroup>
     <RepoRootDir>$([System.IO.Path]::GetFullPath("$(MSBuildThisFileDirectory)"))</RepoRootDir>
     <NupkgsDir>$([System.IO.Path]::GetFullPath("$(MSBuildThisFileDirectory)/bin/nupkg"))</NupkgsDir>
-    <MonoOrEmpty Condition=" '$(OS)' != 'Windows_NT' ">mono </MonoOrEmpty>
 
     <!-- disable sourcelink on mono, to workaround https://github.com/dotnet/sourcelink/issues/155 -->
     <EnableSourceLink Condition=" '$(OS)' != 'Windows_NT' AND '$(MSBuildRuntimeType)' != 'Core' ">false</EnableSourceLink>
@@ -40,28 +60,4 @@
     <PackageReleaseNotes>$([System.IO.File]::ReadAllText("$(MSBuildThisFileDirectory)/RELEASE_NOTES.txt"))</PackageReleaseNotes>
 
   </PropertyGroup>
-
-  <!-- mono -->
-  <PropertyGroup Condition="'$(OS)' == 'Unix'">
-    <MonoRoot Condition="'$(MonoRoot)' == '' and $([MSBuild]::IsOsPlatform('Linux'))">/usr</MonoRoot>
-    <MonoRoot Condition="'$(MonoRoot)' == '' and $([MSBuild]::IsOsPlatform('OSX'))">/Library/Frameworks/Mono.framework/Versions/Current</MonoRoot>
-    <MonoLibFolder>$(MonoRoot)/lib/mono</MonoLibFolder>
-    <MonoPackaging Condition="$(TargetFramework.StartsWith('net4'))">true</MonoPackaging>
-    <!-- End Date: Jan 12, 2016 : net45 -->
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net45'">$(MonoLibFolder)/4.5-api</FrameworkPathOverride>
-    <!-- End Date: Jan 12, 2016 : net451 -->
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net451'">$(MonoLibFolder)/4.5.1-api</FrameworkPathOverride>
-    <!-- End Date: Apr 26, 2022 : net452 -->
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net452'">$(MonoLibFolder)/4.5.2-api</FrameworkPathOverride>
-    <!-- End Date: Apr 26, 2022 : net46 -->
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net46'">$(MonoLibFolder)/4.6-api</FrameworkPathOverride>
-    <!-- End Date: Apr 26, 2022 : net461 -->
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net461'">$(MonoLibFolder)/4.6.1-api</FrameworkPathOverride>
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net462'">$(MonoLibFolder)/4.6.2-api</FrameworkPathOverride>
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net47'">$(MonoLibFolder)/4.7-api</FrameworkPathOverride>
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net471'">$(MonoLibFolder)/4.7.1-api</FrameworkPathOverride>
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net472'">$(MonoLibFolder)/4.7.2-api</FrameworkPathOverride>
-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net48'">$(MonoLibFolder)/4.8-api</FrameworkPathOverride>
-  </PropertyGroup>
-
 </Project>

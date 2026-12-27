@@ -1,5 +1,7 @@
 namespace FSharpPlus
 
+#nowarn 3559 // A type has beem implicitly inferred as obj
+
 /// Additional operations on Async
 [<RequireQualifiedAccess>]
 module Async =

@@ -22,7 +22,7 @@ jobs:
       uses: actions/setup-dotnet@v3
       with:
         dotnet-version: |
-          8.0.x
+          11.0.100
     - name: Restore
       run: git submodule update --init --recursive
     - name: Build with dotnet
@@ -46,8 +46,7 @@ jobs:
       uses: actions/setup-dotnet@v3
       with:
         dotnet-version: |
-          8.0.x
-          6.0.x
+          11.0.100
     - name: Restore
       run: git submodule update --init --recursive
     - name: Extract branch name
@@ -82,6 +81,7 @@ jobs:
           done
 
   docs:
+    if: false # Temporarily disabled during v2 development
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v2
@@ -89,10 +89,7 @@ jobs:
       uses: actions/setup-dotnet@v3
       with:
         dotnet-version: |
-          8.0.x
-          7.0.x
-          6.0.x
-          5.0.x
+          11.0.100
     - name: Restore
       run: git submodule update --init --recursive
     - name: Build All Docs

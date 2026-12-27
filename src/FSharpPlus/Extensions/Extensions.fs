@@ -1,18 +1,21 @@
 namespace FSharpPlus
 
+#nowarn 3559 // A type has beem implicitly inferred as obj
+
 /// Module containing F#+ Extension Methods on existing types
 module Extensions =
 
     open System
     open FSharpPlus.Internals.Errors
-
+    
+    (*
     type Collections.Generic.IEnumerable<'T> with
         member this.GetSlice = function
             | None  , None   -> this
             | Some a, None   -> this |> Seq.skip a
             | None  , Some b -> this |> Seq.take b
             | Some a, Some b -> this |> Seq.skip a |> Seq.take (b-a+1)
-
+            *)
 
     type List<'T> with
         

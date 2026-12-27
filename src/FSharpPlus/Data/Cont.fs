@@ -6,7 +6,8 @@
 /// </summary>
 /// </namespacedoc>
 
-#nowarn "1125"
+#nowarn 1125
+#nowarn 3559 // A type has beem implicitly inferred as obj
 
 open System.ComponentModel
 open FSharpPlus
@@ -39,8 +40,8 @@ module Cont =
     let map3 (f: 'T -> 'U -> 'V -> 'W) (Cont x) (Cont y) (Cont z) = Cont (fun k -> x (f >> fun k' -> y (k' >> fun k'' -> z (k'' >> k)))) : Cont<'R, 'W>
 
 
-/// Monad Transformer for Cont<'R,'T>
-type ContT<'r,'t> = Cont<'r,'t>
+
+// type Lift = static member inline Invoke (x: '``Monad<'T>``) = (^``MonadTrans<'Monad<'T>>`` : (static member Lift : _ -> ^``MonadTrans<'Monad<'T>>``) x)
 
 type Cont<'r,'t> with
     static member Return n = Cont (fun k -> k n)              : Cont<'R,'T>
@@ -89,32 +90,3 @@ type Cont<'r,'t> with
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
     static member CallCC (f: ('T -> Cont<'R,'U>) -> _) = Cont.callCC f : Cont<'R,'T>
-
-#if !FABLE_COMPILER
-
-    static member inline Lift (m: '``Monad<'T>``) = Cont ((>>=) m) : ContT<'``Monad<'R>``,'T>
-
-    static member inline LiftAsync (x: Async<'T>) = lift (liftAsync x) : ContT<Async<'R>,'T>
-    
-    static member inline get_Ask () = lift ask             : '``ContT<'MonadReader<'R,'T>,'R>``
-    static member inline Local (Cont m, f: 'R1 -> 'R2)     : ContT<_,'``MonadReader<R1,'T>,'U``> =
-        Cont <| fun c -> (ask >>= (fun r -> local f (m (local (konst r) << c))))
-    
-    static member inline get_Get () = lift get          : '``ContT<'MonadState<'S, 'T>, 'S>``
-    static member inline Put (x: 'S) = x |> put |> lift : '``ContT<'MonadState<'S, 'T>, unit>``
-
-#endif
-
-
-/// Basic operations on ContT
-module ContT =
-
-    /// The result of running a CPS computation with the identity function as the final continuation.
-    let run (Cont x: ContT<'MR, 'T>) (continuation: 'T->'MR) = x continuation : 'MR
-
-#if !FABLE_COMPILER
-
-    /// The result of running a CPS computation with its inner monad's 'Return' function as the final continuation.
-    let inline eval (Cont x: ContT<'MR, 'T>) = x result :' MR
-
-#endif

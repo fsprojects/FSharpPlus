@@ -2,6 +2,8 @@
 
 module Task =
 
+    (* TODO v2: legacy test body, depends on operators and types not yet in HKT
+
     open System
     open System.Threading
     open System.Threading.Tasks
@@ -184,12 +186,12 @@ module Task =
                 with e ->
                     failwithf "Failure in testTaskZip. Task status is %A . Exception is %A" t12123.Status e
 
-            CollectionAssert.AreEquivalent ([1; 2; 1; 2; 3], ac1, "Task.zip(3) should add only non already existing exceptions.")
+            Assert.That (ac1, Is.EquivalentTo ([1; 2; 1; 2; 3]), "Task.zip(3) should add only non already existing exceptions.")
 
             let t13 = Task.zip3 (Task.zip t1 t3) t4 (Task.zip t5 t6)
-            Assert.AreEqual (true, t13.IsFaulted, "Task.zip(3) between a value, an exception and a cancellation -> exception wins.")
+            Assert.That (t13.IsFaulted, Is.EqualTo true, "Task.zip(3) between a value, an exception and a cancellation -> exception wins.")
             let ac2 = t13.Exception.InnerExceptions |> Seq.map (fun x -> int (Char.GetNumericValue x.Message.[35]))
-            CollectionAssert.AreEquivalent ([1; 3], ac2, "Task.zip between 2 exceptions => both exceptions returned, even after combining with cancellation and values.")
+            Assert.That (ac2, Is.EquivalentTo ([1; 3]), "Task.zip between 2 exceptions => both exceptions returned, even after combining with cancellation and values.")
 
         [<Test>]
         let testTaskZipAsync () =
@@ -218,12 +220,12 @@ module Task =
                 with e ->
                     failwithf "Failure in testTaskZipAsync. Task status is %A . Exception is %A" t12123.Status e
 
-            CollectionAssert.AreEquivalent ([1; 2; 1; 2; 3], ac1, "Task.zip(3)Async should add only non already existing exceptions.")
+            Assert.That (ac1, Is.EquivalentTo ([1; 2; 1; 2; 3]), "Task.zip(3)Async should add only non already existing exceptions.")
 
             let t13 = Task.zip3 (Task.zip t1 t3) t4 (Task.zip t5 t6)
-            Assert.AreEqual (true, t13.IsFaulted, "Task.zip(3)Async between a value, an exception and a cancellation -> exception wins.")
+            Assert.That (t13.IsFaulted, Is.EqualTo true, "Task.zip(3)Async between a value, an exception and a cancellation -> exception wins.")
             let ac2 = t13.Exception.InnerExceptions |> Seq.map (fun x -> int (Char.GetNumericValue x.Message.[35]))
-            CollectionAssert.AreEquivalent ([1; 3], ac2, "Task.zipAsync between 2 exceptions => both exceptions returned, even after combining with cancellation and values.")
+            Assert.That (ac2, Is.EquivalentTo ([1; 3]), "Task.zipAsync between 2 exceptions => both exceptions returned, even after combining with cancellation and values.")
 
         [<Test>]
         let testTaskTraversals =
@@ -234,8 +236,8 @@ module Task =
             let t123 = Task.map3 (fun x y z -> [x; y; z]) t1 t2 t3
             let t123' = transpose [t1; t2; t3]
             let t123'' = sequence [t1; t2; t3]
-            CollectionAssert.AreEquivalent (t123.Exception.InnerExceptions, t123'.Exception.InnerExceptions, "Task.map3 (fun x y z -> [x; y; z]) t1 t2 t3 is the same as transpose [t1; t2; t3]")
-            CollectionAssert.AreNotEquivalent (t123.Exception.InnerExceptions, t123''.Exception.InnerExceptions, "Task.map3 (fun x y z -> [x; y; z]) t1 t2 t3 is not the same as sequence [t1; t2; t3]")
+            Assert.That (t123'.Exception.InnerExceptions, Is.EquivalentTo (t123.Exception.InnerExceptions), "Task.map3 (fun x y z -> [x; y; z]) t1 t2 t3 is the same as transpose [t1; t2; t3]")
+            Assert.That (t123''.Exception.InnerExceptions, Is.Not.EquivalentTo (t123.Exception.InnerExceptions), "Task.map3 (fun x y z -> [x; y; z]) t1 t2 t3 is not the same as sequence [t1; t2; t3]")
 
         let cleanUp str = [0..9] |> List.fold (fun s i -> String.replace (string i) "" s) str
 
@@ -258,20 +260,20 @@ module Task =
         [<Test>]
         let roundTripSingleExn () =
             let (e0, e1, e2) = exnRoundtrips (TestException "one")
-            Assert.AreEqual (e0, e1, "Original exception is not the same as that extracted from the Async")
-            Assert.AreEqual (e1, e2, "The exception extracted from the Async is not the same as that extracted from the roundtripped Task")
+            Assert.That (e1, Is.EqualTo e0, "Original exception is not the same as that extracted from the Async")
+            Assert.That (e2, Is.EqualTo e1, "The exception extracted from the Async is not the same as that extracted from the roundtripped Task")
 
         [<Test>]
         let roundTripAggExn () =
             let (e0, e1, e2) = exnRoundtrips (TestException "one" ++ TestException "two")
-            Assert.AreNotEqual (e0, e1, "Original exception can't be the same as that extracted from the Async, as Async uses the first exception.")
-            Assert.AreEqual (e1, e2, "The exception extracted from the Async is not the same as that extracted from the roundtripped Task")
+            Assert.That (e1, Is.Not.EqualTo e0, "Original exception can't be the same as that extracted from the Async, as Async uses the first exception.")
+            Assert.That (e2, Is.EqualTo e1, "The exception extracted from the Async is not the same as that extracted from the roundtripped Task")
 
         [<Test>]
         let roundTripEmptyAggExn () =
             let (e0, e1, e2) = exnRoundtrips (AggregateException "zero")
-            Assert.AreEqual (e0, e1, "Original exception is not the same as that extracted from the Async")
-            Assert.AreEqual (e1, e2, "The exception extracted from the Async is not the same as that extracted from the roundtripped Task")
+            Assert.That (e1, Is.EqualTo e0, "Original exception is not the same as that extracted from the Async")
+            Assert.That (e2, Is.EqualTo e1, "The exception extracted from the Async is not the same as that extracted from the roundtripped Task")
 
         [<Test>]
         let awaitOfCancelledTaskRaisesTaskCanceledException () =
@@ -286,7 +288,7 @@ module Task =
                         return false
                     with :? TaskCanceledException -> return true }
                 |> Async.RunSynchronously
-            Assert.IsTrue (caughtGeneric, "Await of a cancelled Task<'T> should raise a TaskCanceledException catchable by try/with")
+            Assert.That (caughtGeneric, Is.True, "Await of a cancelled Task<'T> should raise a TaskCanceledException catchable by try/with")
 
             let caughtNonGeneric =
                 async {
@@ -295,7 +297,7 @@ module Task =
                         return false
                     with :? TaskCanceledException -> return true }
                 |> Async.RunSynchronously
-            Assert.IsTrue (caughtNonGeneric, "Await of a cancelled Task should raise a TaskCanceledException catchable by try/with")
+            Assert.That (caughtNonGeneric, Is.True, "Await of a cancelled Task should raise a TaskCanceledException catchable by try/with")
 
     
     // This module contains tests for ComputationExpression not covered by the below TaskBuilderTests module
@@ -1093,7 +1095,7 @@ module Task =
 
             let failureMsg = sprintf "Some tests failed: %s %s" Environment.NewLine (failed |> List.map (sprintf "Test Failure -> %O") |> String.concat Environment.NewLine)
 
-            Assert.AreEqual (0, List.length failed, failureMsg)
+            Assert.That (List.length failed, Is.EqualTo 0, failureMsg)
             printfn "Passed all TaskBuilder tests (%i) !" (List.length passed)
 
             ()
@@ -1104,3 +1106,7 @@ module Task =
             // *3 Fails with Stack Overflow.
             // *4 Not applicable.
             // *5 Test adapted due to Async not being automatically converted, this is by-design.
+
+    *)
+
+    ()

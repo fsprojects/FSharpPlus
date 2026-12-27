@@ -64,6 +64,10 @@ type Const<'t, 'u> with
     static member BifoldBack (Const x: Const<'T, 'V>, f: 'T -> 'U -> 'U, _: 'V -> 'W -> 'W, z: 'U) = f x z
     static member Bifold     (Const x: Const<'T, 'V>, f: 'U -> 'T -> 'U, _: 'W -> 'V -> 'W, z: 'U) = f z x
 
+
+
+    (*
+
     // Bitraversable
     static member inline Bitraverse (Const x: Const<'T1, 'U1>, f: 'T1 -> '``Functor<'T2>``, g: 'U1 -> '``Functor<'U2>``) : '``Functor<Const<'T2, 'U2>>`` =
         let mid x = map (id: 'U2 -> 'U2) x
@@ -72,5 +76,5 @@ type Const<'t, 'u> with
             let (_: '``Functor<Const<'T2, 'U2>>``) = map (Unchecked.defaultof<'U2 -> Const<'T2, 'U2>>) a
             ()
         (Const: _ -> Const<'T2, 'U2>) <!> f x
-
+        *)
 #endif

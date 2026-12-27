@@ -4,7 +4,7 @@ open System.Runtime.InteropServices
 open System.ComponentModel
 open System.Collections.Generic
 open FSharpPlus
-open FSharpPlus.Control
+// open FSharpPlus.Control
 
 
 /// A type-safe list that contains at least one element.
@@ -197,6 +197,7 @@ module NonEmptyList =
         | []   -> {Head = s; Tail = []}
         | h::t -> cons s (tails {Head = h; Tail = t})
 
+(*
 #if !FABLE_COMPILER
 
     /// <summary>
@@ -224,6 +225,7 @@ module NonEmptyList =
         Transpose.ForInfiniteSequences (source, IsZipLeftZero.Invoke, ofList, fun _ -> invalidOp "Unreacheable code.")
 
 #endif
+*)
 
     /// <summary>Returns a new list that contains all pairings of elements from two lists.</summary>
     /// <param name="list1">The first input list.</param>
@@ -1052,7 +1054,7 @@ type NonEmptyList<'t> with
     static member Extract   {Head = h; Tail = _} = h : 't
 
     #if !FABLE_COMPILER
-    static member Duplicate (s: NonEmptyList<'a>, [<Optional>]_impl: Duplicate) = NonEmptyList.tails s
+    static member Duplicate (s: NonEmptyList<'a>) = NonEmptyList.tails s
     #endif
 
     static member (=>>)     (s, g) = NonEmptyList.map g (NonEmptyList.tails s) : NonEmptyList<'b>
@@ -1066,11 +1068,12 @@ type NonEmptyList<'t> with
 
     #if !FABLE_COMPILER
     [<EditorBrowsable(EditorBrowsableState.Never)>]
-    static member ToList (s: NonEmptyList<'a>, [<Optional>]_impl: ToList) = NonEmptyList.toList s    
+    static member ToList (s: NonEmptyList<'a>) = NonEmptyList.toList s    
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
-    static member ToSeq (s: NonEmptyList<'a>, [<Optional>]_impl: ToSeq ) = NonEmptyList.toList s |> List.toSeq
+    static member ToSeq (s: NonEmptyList<'a>) = NonEmptyList.toList s |> List.toSeq
 
+(*
     [<EditorBrowsable(EditorBrowsableState.Never)>]
     static member inline Traverse (s: NonEmptyList<'T>, f: 'T -> '``Functor<'U>``) : '``Functor<NonEmptyList<'U>>`` = NonEmptyList.traverse f s
 
@@ -1082,13 +1085,14 @@ type NonEmptyList<'t> with
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
     static member inline Transpose (s: NonEmptyList<'``Functor<'T>``>) : '``Functor<NonEmptyList<'T>>`` = NonEmptyList.transpose s
-
-    static member Replace (source: NonEmptyList<'T>, oldValue: NonEmptyList<'T>, newValue: NonEmptyList<'T>, _impl: Replace ) =
+*)
+    static member Replace (source: NonEmptyList<'T>, oldValue: NonEmptyList<'T>, newValue: NonEmptyList<'T>) =
         let lst = source |> NonEmptyList.toSeq |> Seq.replace oldValue newValue |> Seq.toList
         {Head = lst.Head; Tail = lst.Tail}
 
     static member Reduce ({Head = x; Tail = xs}, reduction: 'T -> 'T -> 'T) = List.reduce reduction (x :: xs)
 
+(*
     static member inline Choice (source: NonEmptyList<'``Alt<'T>``>) =
         use e = (NonEmptyList.toSeq source).GetEnumerator ()
         e.MoveNext() |> ignore
@@ -1096,6 +1100,7 @@ type NonEmptyList<'t> with
         while e.MoveNext() && not (IsAltLeftZero.Invoke res) do
             res <- Append.Invoke res e.Current
         res
+*)
     #endif
 
 

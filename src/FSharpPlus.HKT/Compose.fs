@@ -49,7 +49,7 @@ type Compose<'``functorF<'functorG<'t>>``> = Compose of '``functorF<'functorG<'t
         Compose (Lift3.Invoke (Lift3.Invoke f: '``ApplicativeG<'T>`` -> '``ApplicativeG<'U>`` -> '``ApplicativeG<'V>`` -> '``ApplicativeG<'W>``) x y z: '``ApplicativeF<'ApplicativeG<'W>``)
 
     // Alternative
-    static member inline get_Empty ()                 : Compose<'``AlternativeF<'ApplicativeG<'T>``> = Compose (getEmpty ())
+    static member inline get_Empty ()                 : Compose<'``AlternativeF<'ApplicativeG<'T>``> = Compose (Empty.Invoke ())
     static member inline (<|>) (Compose x, Compose y) : Compose<'``AlternativeF<'ApplicativeG<'T>``> = Compose (x <|> y)
 
     // ZipApplicative

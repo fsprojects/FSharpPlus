@@ -5,105 +5,89 @@ open System.Runtime.InteropServices
 open System.Text
 open System.Collections.Generic
 open System.Threading.Tasks
+open Microsoft
 open Microsoft.FSharp.Quotations
 
 open FSharpPlus
 open FSharpPlus.Internals
 open FSharpPlus.Internals.Prelude
 
-#if !FABLE_COMPILER_4
 // Monad class ------------------------------------------------------------
 
-type Bind =
-    static member        (>>=) (source: Lazy<'T>        , f: 'T -> Lazy<'U>    ) = lazy (f source.Value).Value             : Lazy<'U>
-    static member        (>>=) (source: seq<'T>         , f: 'T -> seq<'U>     ) = Seq.bind f source                       : seq<'U>
-    #if !FABLE_COMPILER
-    static member        (>>=) (source: Task<'T>        , f: 'T -> Task<'U>    ) = Task.bind f source                      : Task<'U>
-    static member        (>>=) (source                  , f: 'T -> _           ) = Nullable.bind f source                  : Nullable<'U>
-    #endif
-    #if !FABLE_COMPILER
-    static member        (>>=) (source: ValueTask<'T>   , f: 'T -> ValueTask<'U>    ) = ValueTask.bind f source            : ValueTask<'U>
-    #endif
+[<AutoOpen>]
+module Monad =
+    type Bind = class end
 
-    static member        (>>=) (source             , f: 'T -> _           ) = Option.bind   f source                  : option<'U>
-    #if !FABLE_COMPILER
-    static member        (>>=) (source             , f: 'T -> _           ) = ValueOption.bind   f source             : voption<'U>
-    #endif
-    static member        (>>=) (source             , f: 'T -> _           ) = List.collect  f source                  : list<'U>
-    static member        (>>=) (source             , f: 'T -> _           ) = Array.collect f source                  : 'U []
-    static member        (>>=) (source             , k: 'T -> _           ) = (fun r -> k (source r) r)               : 'R->'U
-    #if !FABLE_COMPILER
-    static member inline (>>=) ((w: 'Monoid, a: 'T), k: 'T -> 'Monoid * 'U) = let m, b = k a in (Plus.Invoke w m, b) : 'Monoid*'U
-    static member inline (>>=) (struct (w: 'Monoid, a: 'T), k: 'T -> struct ('Monoid * 'U)) = let struct (m, b) = k a in struct (Plus.Invoke w m, b) : struct ('Monoid * 'U)
-    #else
-    static member inline (>>=) ((w: 'Monoid, a: 'T), k: 'T -> 'Monoid * 'U) = let m, b = k a in (w + m, b)           : 'Monoid*'U
-    static member inline (>>=) (struct (w: 'Monoid, a: 'T), k: 'T -> struct ('Monoid * 'U)) = let struct (m, b) = k a in struct (w + m, b) : struct ('Monoid * 'U)
-    #endif
-    static member        (>>=) (source              , f: 'T -> _           ) = async.Bind (source, f)                 : Async<'U>
-    static member        (>>=) (source              , k: 'T -> _           ) = Result.bind k source                   : Result<'U,'E>
-    static member        (>>=) (source              , k: 'T -> _           ) = Choice.bind k source                   : Choice<'U,'E>
-    static member        (>>=) (source: Map<'Key,'T>, f: 'T -> Map<'Key,'U>) = Map.bind f source
-    static member        (>>=) (source: Dictionary<'Key, 'T>         , f: 'T -> Dictionary<'Key, 'U>)          = Dictionary.bind f source
-    static member        (>>=) (source: IDictionary<'Key, 'T>        , f: 'T -> IDictionary<'Key, 'U>)         = Dict.bind f source
-    static member        (>>=) (source: IReadOnlyDictionary<'Key, 'T>, f: 'T -> IReadOnlyDictionary<'Key, 'U>) = IReadOnlyDictionary.bind f source
+    [<AutoOpen>]
+    module BindInvoker =
+        type Lazy<'t>                    with static member        (>>=) (source: Lazy<'T>                     , f: 'T -> Lazy<'U>     ) : Lazy<'U>                      = lazy (f source.Value).Value
+        // type IEnumerable<'t>             with static member        (>>=) (source: seq<'T>                      , f: 'T -> seq<'U>      ) : seq<'U>                       = Seq.bind f source
+        type Task<'t>                    with static member        (>>=) (source: Task<'T>                     , f: 'T -> Task<'U>     ) : Task<'U>                      = Task.bind f source
+        // type Nullable<'t when 't : null>  with static member        (>>=) (source                               , f: 'T -> _            ) : Nullable<'U>                  = Nullable.bind f source
+        type ValueTask<'T>               with static member        (>>=) (source: ValueTask<'T>                , f: 'T -> ValueTask<'U>) : ValueTask<'U>                 = ValueTask.bind f source
+        type Option<'t>                  with static member        (>>=) (source                               , f: 'T -> _            ) : option<'U>                    = Option.bind   f source
+        type ValueOption<'t>             with static member        (>>=) (source                               , f: 'T -> _            ) : voption<'U>                   = ValueOption.bind   f source
+        type FSharp.Collections.List<'t> with static member        (>>=) (source                               , f: 'T -> _            ) : list<'U>                      = List.collect  f source
+        type 't``[]``                    with static member        (>>=) (source                               , f: 'T -> _            ) : 'U []                         = Array.collect f source
+        // type ('r -> 'a)                  with static member        (>>=) (source                               , k: 'T -> _            ) : 'R -> 'U                      = fun r -> k (source r) r
+        type ('t1 * 't2)                      with static member inline (>>=) (       (w: 'Monoid, a: 'T)           , k: 'T -> 'Monoid * 'U)  : 'Monoid * 'U                  = let         m, b  = k a in        (Plus.Invoke w m, b)
+        type struct ('t1 * 't2)               with static member inline (>>=) (struct (w: 'Monoid, a: 'T)           , k: 'T -> struct ('Monoid * 'U)) : struct ('Monoid * 'U) = let struct (m, b) = k a in struct (Plus.Invoke w m, b)
+        type Async<'t>                        with static member        (>>=) (source                               , f: 'T -> _            ) : Async<'U>                     = async.Bind (source, f)
+        type Result<'t, 'e>                   with static member        (>>=) (source                               , k: 'T -> _            ) : Result<'U, 'E>                = Result.bind k source
+        type Choice<'t, 'e>                   with static member        (>>=) (source                               , k: 'T -> _            ) : Choice<'U, 'E>                = Choice.bind k source
+        type Map<'k, 't when 'k : comparison> with static member        (>>=) (source: Map<'Key,'T>                 , f: 'T -> Map<'Key,'U> )                                 = Map.bind f source
+        type Dictionary<'k, 't>               with static member        (>>=) (source: Dictionary<'Key, 'T>         , f: 'T -> Dictionary<'Key, 'U>)                          = Dictionary.bind f source
+        type IDictionary<'k, 't>              with static member        (>>=) (source: IDictionary<'Key, 'T>        , f: 'T -> IDictionary<'Key, 'U>)                         = Dict.bind f source
+        type IReadOnlyDictionary<'k, 't>      with static member        (>>=) (source: IReadOnlyDictionary<'Key, 'T>, f: 'T -> IReadOnlyDictionary<'Key, 'U>)                 = IReadOnlyDictionary.bind f source
+ 
+     [<AutoOpen>]
+     module BindInvoker2 = // Extension with same unqualified name as list<'t>
+        type List<'t>                         with static member        (>>=) (source: ResizeArray<'T>              , f: 'T -> ResizeArray<'U>) : ResizeArray<'U>             = ResizeArray (Seq.bind (f >> seq<_>) source)
 
-    static member (>>=) (source: ResizeArray<'T>, f: 'T -> ResizeArray<'U>) = ResizeArray (Seq.bind (f >> seq<_>) source) : ResizeArray<'U>
+    type Bind with
+        static member inline Invoke (x: '``Monad<'T>``) (f: 'T -> '``Monad<'U>``) : '``Monad<'U>`` =
+            (^``Monad<'T>`` : (static member (>>=) : _ * _ -> _) x, f)
 
-#if !FABLE_COMPILER
-    static member inline Invoke (source: '``Monad<'T>``) (binder: 'T -> '``Monad<'U>``) : '``Monad<'U>`` =
-        let inline call (_mthd: 'M, input: 'I, _output: 'R, f) = ((^M or ^I or ^R) : (static member (>>=) : _*_ -> _) input, f)
-        call (Unchecked.defaultof<Bind>, source, Unchecked.defaultof<'``Monad<'U>``>, binder)
-#endif
 
-    static member inline InvokeOnInstance (source: '``Monad<'T>``) (binder: 'T -> '``Monad<'U>``) : '``Monad<'U>`` =
-        ((^``Monad<'T>`` or ^``Monad<'U>``) : (static member (>>=) : _*_ -> _) source, binder)
-
-#if !FABLE_COMPILER
-
-type Join =
-    inherit Default1
-    static member inline Join (x: '``Monad<'Monad<'T>>``  , [<Optional>]_output: '``Monad<'T>``  , [<Optional>]_mthd: Default2) = Bind.InvokeOnInstance x id : '``Monad<'T>``
-    static member inline Join (x: '``Monad<'Monad<'T>>``  , [<Optional>]_output: '``Monad<'T>``  , [<Optional>]_mthd: Default1) = ((^``Monad<'Monad<'T>>`` or  ^``Monad<'T>``) : (static member Join : _ -> _) x) : '``Monad<'T>``
-    static member        Join (x: Lazy<Lazy<_>>           , [<Optional>]_output: Lazy<'T>        , [<Optional>]_mthd: Join    ) = lazy x.Value.Value         : Lazy<'T>
-    static member        Join (x: seq<seq<_>>             , [<Optional>]_output: seq<'T>         , [<Optional>]_mthd: Join    ) = Seq.concat x               : seq<'T>
-    static member        Join (x: Id<_>                   , [<Optional>]_output: Id<'T>          , [<Optional>]_mthd: Join    ) = x.getValue                 : Id<'T>
-    #if !FABLE_COMPILER  
-    static member        Join (x: Task<Task<_>>           , [<Optional>]_output: Task<'T>        , [<Optional>]_mthd: Join    ) = Task.join x                : Task<'T>
-    #endif
-    #if !FABLE_COMPILER
-    static member        Join (x: ValueTask<ValueTask<_>> , [<Optional>]_output: ValueTask<'T>   , [<Optional>]_mthd: Join    ) = ValueTask.join x           : ValueTask<'T>
-    #endif
-    static member        Join (x                        , [<Optional>]_output: option<'T>      , [<Optional>]_mthd: Join    ) = Option.flatten x           : option<'T>
-    #if !FABLE_COMPILER
-    static member        Join (x                        , [<Optional>]_output: voption<'T>     , [<Optional>]_mthd: Join    ) = ValueOption.flatten x     : voption<'T>
-    #endif
-    static member        Join (x: list<list<_>>         , [<Optional>]_output: list<'T>        , [<Optional>]_mthd: Join    ) = List.concat x              : list<'T>
-    static member        Join (x: _ [][]                , [<Optional>]_output: 'T []           , [<Optional>]_mthd: Join    ) = Array.concat x             : 'T []
-    static member        Join (g                        , [<Optional>]_output: 'R->'T          , [<Optional>]_mthd: Join    ) = (fun r -> (g r) r)         : 'R->'T
-    static member inline Join ((m1, (m2, x))              , [<Optional>]_output: 'Monoid * 'T    , [<Optional>]_mthd: Join    ) = Plus.Invoke m1 m2, x       : 'Monoid*'T
-    static member inline Join (struct (m1, struct (m2, x)), [<Optional>]_output: struct ('Monoid * 'T), [<Optional>]_mthd: Join) = Plus.Invoke m1 m2, x    : struct ('Monoid * 'T)
-    static member        Join (x                        , [<Optional>]_output: Async<'T>       , [<Optional>]_mthd: Join    ) = async.Bind (x, id)         : Async<'T>
-    static member        Join (x                        , [<Optional>]_output: Result<'T,'E>   , [<Optional>]_mthd: Join    ) = Result.flatten x           : Result<'T,'E>
-    static member        Join (x                        , [<Optional>]_output: Choice<'T,'E>   , [<Optional>]_mthd: Join    ) = Choice.flatten x           : Choice<'T,'E>
-    static member        Join (x: Map<_, _>             , [<Optional>]_output: Map<'Key,'Value>, [<Optional>]_mthd: Join    ) = Map.flatten x              : Map<'Key, 'Value>
+    type Join = class end
     
-    static member Join (x: Dictionary<_, Dictionary<_, _>>                  , [<Optional>]_output: Dictionary<'Key, 'Value>         , [<Optional>]_mthd: Join) : Dictionary<'Key,'Value>           = Dictionary.flatten x
-    static member Join (x: IDictionary<_, IDictionary<_, _>>                , [<Optional>]_output: IDictionary<'Key, 'Value>        , [<Optional>]_mthd: Join) : IDictionary<'Key, 'Value>         = Dict.flatten x
-    static member Join (x: IReadOnlyDictionary<_, IReadOnlyDictionary<_, _>>, [<Optional>]_output: IReadOnlyDictionary<'Key, 'Value>, [<Optional>]_mthd: Join) : IReadOnlyDictionary<'Key, 'Value> = IReadOnlyDictionary.flatten x
+    module Default2 = type Join with static member inline Join (x:  '``Monad<'Monad<'T>>``) = Bind.Invoke x id : '``Monad<'T>``
+    module Default1 = type Join with static member inline Join (x:  '``Monad<'Monad<'T>>``) = ((^``Monad<'Monad<'T>>`` or  ^``Monad<'T>``) : (static member Join : _ -> _) x) : '``Monad<'T>``
+    
+    [<AutoOpen>]
+    module JoinInvoker =
+        open Default2
+        open Default1
 
-    static member        Join (x: ResizeArray<ResizeArray<'T>> , [<Optional>]_output: ResizeArray<'T>        , [<Optional>]_mthd: Join) = ResizeArray (Seq.bind seq<_> x) : ResizeArray<'T> 
+        type Lazy<'t>                         with static member        Join (x: Lazy<Lazy<_>>                                    ) : Lazy<'T>                          = lazy x.Value.Value
+        // type IEnumerable<'t>                  with static member        Join (x: seq<seq<_>>                                      ) : seq<'T>                           = Seq.concat x
+        type Task<'t>                         with static member        Join (x: Task<Task<_>>                                    ) : Task<'T>                          = Task.join x
+        type ValueTask<'t>                    with static member        Join (x: ValueTask<ValueTask<_>>                          ) : ValueTask<'T>                     = ValueTask.join x
+        type Option<'t>                       with static member        Join (x                                                   ) : option<'T>                        = Option.flatten x
+        type ValueOption<'t>                  with static member        Join (x                                                   ) : voption<'T>                       = ValueOption.flatten x
+        type FSharp.Collections.List          with static member        Join (x: list<list<_>>                                    ) : list<'T>                          = List.concat x
+        type 't``[]``                         with static member        Join (x: _ [][]                                           ) : 'T []                             = Array.concat x
+        // type ('r -> 'a)                       with static member        Join (g                                                   ) : 'R -> 'T                          = fun r -> (g r) r
+        type ('t1 * 't2)                      with static member inline Join (       (m1,        (m2, x))                         ) : 'Monoid * 'T                      = Plus.Invoke m1 m2, x
+        type struct ('t1 * 't2)               with static member inline Join (struct (m1, struct (m2, x))                         ) : struct ('Monoid * 'T)             = Plus.Invoke m1 m2, x
+        type Async<'t>                        with static member        Join (x                                                   ) : Async<'T>                         = async.Bind (x, id)
+        type Result<'t, 'e>                   with static member        Join (x                                                   ) : Result<'T, 'E>                    = Result.flatten x
+        type Choice<'t, 'e>                   with static member        Join (x                                                   ) : Choice<'T, 'E>                    = Choice.flatten x
+        type Map<'k, 't when 'k : comparison> with static member        Join (x: Map<_, _>                                        ) : Map<'Key, 'Value>                 = Map.flatten x
+        type Dictionary<'k, 't>               with static member        Join (x: Dictionary<_, Dictionary<_, _>>                  ) : Dictionary<'Key,'Value>           = Dictionary.flatten x
+        type IDictionary<'k, 't>              with static member        Join (x: IDictionary<_, IDictionary<_, _>>                ) : IDictionary<'Key, 'Value>         = Dict.flatten x
+        type IReadOnlyDictionary<'k, 't>      with static member        Join (x: IReadOnlyDictionary<_, IReadOnlyDictionary<_, _>>) : IReadOnlyDictionary<'Key, 'Value> = IReadOnlyDictionary.flatten x
+        type List<'t>                         with static member        Join (x: ResizeArray<ResizeArray<'T>>                     ) : ResizeArray<'T>                   = ResizeArray (Seq.bind seq<_> x)
+    
+    type Join with   
+        static member inline Invoke (source: '``Monad<Monad<'T>>``) : '``Monad<'T>`` =
+            (^``Monad<Monad<'T>>`` : (static member Join : _ -> _) source)
 
-    static member inline Invoke (source: '``Monad<Monad<'T>>``) : '``Monad<'T>`` =
-        let inline call (mthd: 'M, input: 'I, output: 'R) = ((^M or ^I or ^R) : (static member Join : _*_*_ -> _) input, output, mthd)
-        call (Unchecked.defaultof<Join>, source, Unchecked.defaultof<'``Monad<'T>``>)
 
-#endif
 
 type Return =
     inherit Default1
     static member inline InvokeOnInstance (x: 'T) = (^``Applicative<'T>`` : (static member Return : ^T -> ^``Applicative<'T>``) x)
-
-#if !FABLE_COMPILER
 
     static member inline Invoke (x: 'T) : '``Applicative<'T>`` =
         let inline call (mthd: ^M, output: ^R) = ((^M or ^R) : (static member Return : _*_ -> _) output, mthd)
@@ -115,13 +99,9 @@ type Return =
     static member        Return (_: IEnumerator<'a>, _: Default2) = fun  x      -> Enumerator.upto None (fun _ -> x) : IEnumerator<'a>
     static member inline Return (_: 'R             , _: Default1) = fun (x: 'T) -> Return.InvokeOnInstance x         : 'R
     static member        Return (_: Lazy<'a>       , _: Return  ) = fun x -> Lazy<_>.CreateFromValue x : Lazy<'a>
-    #if !FABLE_COMPILER
     static member        Return (_: 'T Task        , _: Return  ) = fun x -> Task.FromResult x                    : 'T Task
-    #endif
-    #if !FABLE_COMPILER
     static member        Return (_: 'T ValueTask   , _: Return  ) = fun (x: 'T) -> ValueTask<'T> x                : 'T ValueTask
     static member        Return (_: 'T DmStruct1   , _: Return  ) = fun (_: 'T) -> Unchecked.defaultof<_>         : 'T DmStruct1
-    #endif
     static member        Return (_: option<'a>     , _: Return  ) = fun x -> Some x                               : option<'a>
     static member        Return (_  : voption<'a>  , _: Return  ) = fun x -> ValueSome x                          : voption<'a>
     static member        Return (_: list<'a>       , _: Return  ) = fun x -> [ x ]                                : list<'a>
@@ -147,8 +127,7 @@ type Return =
 type Delay =
     inherit Default1
     
-    #if !FABLE_COMPILER
-    static member inline Delay (_mthd: Default3, x: unit-> ^``Monad<'T>``                                 , _: Default1) = Bind.Invoke (Return.Invoke ()) x : ^``Monad<'T>``
+    // type inf problem here -> static member inline Delay (_mthd: Default3, x: unit-> ^``Monad<'T>``                                 , _: Default1) = Bind.Invoke (Return.Invoke ()) x : ^``Monad<'T>``
     
     static member inline Delay (_mthd: Default1, x: unit-> ^I                                             , _: Delay   ) = (^I : (static member Delay : _->_) x) : ^I
     static member inline Delay (_mthd: Default1, _: unit-> ^t when  ^t : null and ^t  : struct            , _          ) = ()
@@ -163,15 +142,11 @@ type Delay =
         let inline call (mthd: ^M, input: unit -> ^I) = ((^M or ^I) : (static member Delay : _*_*_ -> _) mthd, input, Unchecked.defaultof<Delay>)
         call (Unchecked.defaultof<Delay>, source)
     
-    #else
+    // #else
+    // static member inline Invoke (source : unit -> '``Monad<'T>``) : '``Monad<'T>`` = Bind.Invoke (Return.Invoke ()) source
     
-    static member inline Invoke (source : unit -> '``Monad<'T>``) : '``Monad<'T>`` = Bind.Invoke (Return.Invoke ()) source
-    
-    #endif
-    
-    #if !FABLE_COMPILER
+
     static member        Delay (_mthd: Delay   , x: unit-> ValueTask<_>                                   , _          ) = x () : ValueTask<'T>
-    #endif
 
 
 [<System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)>]
@@ -215,10 +190,8 @@ type TryWith =
     static member        TryWith (computation: unit -> seq<_>        , catchHandler: exn -> seq<_>        , _: Default2, _) = seq (try (Seq.toArray (computation ())) with e -> Seq.toArray (catchHandler e))
     static member        TryWith (computation: unit -> 'R -> _       , catchHandler: exn -> 'R -> _       , _: Default2, _) = (fun s -> try (computation ()) s with e -> catchHandler e s) : 'R ->_
     static member        TryWith (computation: unit -> Async<_>      , catchHandler: exn -> Async<_>      , _: TryWith , _) = async.TryWith ((computation ()), catchHandler)
-    #if !FABLE_COMPILER
     static member        TryWith (computation: unit -> Task<_>       , catchHandler: exn -> Task<_>       , _: TryWith, True) = Task.tryWith catchHandler computation
     static member        TryWith (computation: unit -> ValueTask<_>  , catchHandler: exn -> ValueTask<_>  , _: TryWith, True) = ValueTask.tryWith catchHandler computation
-    #endif
     static member        TryWith (computation: unit -> Lazy<_>       , catchHandler: exn -> Lazy<_>       , _: TryWith , _) = lazy (try (computation ()).Force () with e -> (catchHandler e).Force ()) : Lazy<_>
 
     static member inline Invoke (source: '``Monad<'T>``) (f: exn -> '``Monad<'T>``) : '``Monad<'T>`` =
@@ -245,10 +218,8 @@ type TryFinally =
     
     static member        TryFinally ((computation: unit -> Id<_>   , compensation: unit -> unit), _: TryFinally, _, _) = try computation () finally compensation ()
     static member        TryFinally ((computation: unit -> Async<_>, compensation: unit -> unit), _: TryFinally, _, _) = async.TryFinally (computation (), compensation) : Async<_>
-    #if !FABLE_COMPILER
     static member        TryFinally ((computation: unit -> Task<_>     , compensation: unit -> unit), _: TryFinally, _, True) = Task.tryFinally compensation computation : Task<_>
     static member        TryFinally ((computation: unit -> ValueTask<_>, compensation: unit -> unit), _: TryFinally, _, True) = ValueTask.tryFinally compensation computation : ValueTask<_>
-    #endif
     static member        TryFinally ((computation: unit -> Lazy<_> , compensation: unit -> unit), _: TryFinally, _, _) = lazy (try (computation ()).Force () finally compensation ()) : Lazy<_>
 
     static member inline Invoke (source: '``Monad<'T>``) (f: unit -> unit) : '``Monad<'T>`` =
@@ -282,10 +253,8 @@ type Using =
     static member        Using (resource: 'T when 'T :> IDisposable, body: 'T -> seq<'U>        , _: Using) = seq { try for e in body resource do yield e finally if not (isNull (box resource)) then resource.Dispose () } : seq<'U>
     static member        Using (resource: 'T when 'T :> IDisposable, body: 'T -> 'R -> 'U , _: Using   ) = (fun s -> try body resource s finally if not (isNull (box resource)) then resource.Dispose ()) : 'R->'U
     static member        Using (resource: 'T when 'T :> IDisposable, body: 'T -> Async<'U>, _: Using   ) = async.Using (resource, body)
-    #if !FABLE_COMPILER
     static member        Using (resource: 'T when 'T :> IDisposable, body: 'T -> Task<'U>     , _: Using) = Task.using resource body
     static member        Using (resource: 'T when 'T :> IDisposable, body: 'T -> ValueTask<'U>, _: Using) = ValueTask.using resource body
-    #endif
     static member        Using (resource: 'T when 'T :> IDisposable, body: 'T -> Lazy<'U> , _: Using   ) = lazy (try (body resource).Force () finally if not (isNull (box resource)) then resource.Dispose ()) : Lazy<'U>
 
     static member inline Invoke (source : 'T when 'T :> IDisposable) (f : 'T -> '``Monad<'U>``) : '``Monad<'U>`` =
@@ -302,5 +271,3 @@ type Using with
     static member inline Using (resource: 'T when 'T :> IDisposable, body: 'T -> '``Monad<'U>``                                 , _: Using   ) = Using.InvokeOnInstance resource body : '``Monad<'U>``
     static member inline Using (_                                  , _   : 'a -> ^t when ^t : null and ^t: struct               , _: Using   ) = ()
 
-#endif
-#endif

@@ -1,5 +1,7 @@
 namespace FSharpPlus.Control
 
+#nowarn 3559 // A type has beem implicitly inferred as obj
+
 open System
 open System.Runtime.InteropServices
 open System.Threading.Tasks
