@@ -297,6 +297,36 @@ module Task =
                 |> Async.RunSynchronously
             Assert.IsTrue (caughtNonGeneric, "Await of a cancelled Task should raise a TaskCanceledException catchable by try/with")
 
+        [<Test>]
+        let awaitOfCancelledTaskKeepsTaskReference () =
+            // The TaskCanceledException should reference the cancelled Task, like the one thrown by C# await,
+            // so that consumers can inspect ex.Task.
+            let ct = CancellationToken true
+
+            let cancelledGeneric = Task.FromCanceled<int> ct
+            let caughtGeneric =
+                async {
+                    try
+                        let! _ = Async.Await cancelledGeneric
+                        return None
+                    with :? TaskCanceledException as e -> return Some e }
+                |> Async.RunSynchronously
+            match caughtGeneric with
+            | Some e -> Assert.AreSame (cancelledGeneric, e.Task, "The TaskCanceledException raised by Await of a cancelled Task<'T> should reference that task")
+            | None -> Assert.Fail "Await of a cancelled Task<'T> should raise a TaskCanceledException"
+
+            let cancelledNonGeneric = Task.FromCanceled ct
+            let caughtNonGeneric =
+                async {
+                    try
+                        do! Async.Await cancelledNonGeneric
+                        return None
+                    with :? TaskCanceledException as e -> return Some e }
+                |> Async.RunSynchronously
+            match caughtNonGeneric with
+            | Some e -> Assert.AreSame (cancelledNonGeneric, e.Task, "The TaskCanceledException raised by Await of a cancelled Task should reference that task")
+            | None -> Assert.Fail "Await of a cancelled Task should raise a TaskCanceledException"
+
     
     // This module contains tests for ComputationExpression not covered by the below TaskBuilderTests module
     module ComputationExpressionTests =
