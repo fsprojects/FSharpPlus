@@ -2,7 +2,7 @@ namespace FSharpPlus
 
 open FSharpPlus.Control
 
-#nowarn "0077" // Member constraints with the name 'set_Item' ...
+#nowarn 0077 // Member constraints with the name 'set_Item' ...
 
 /// Generic functions and operators
 [<AutoOpenAttribute>]
@@ -137,7 +137,7 @@ module Operators =
     /// Gets a value which depends on the current state.
     /// </summary>
     /// <category index="18">Monad Transformers</category>
-    let inline gets (f: 'S -> 'T) : '``MonadState<'S, 'T>`` = get |> if FSharpPlus.Internals.Prelude.opaqueId false then liftM f else Map.InvokeOnInstance f
+    // type inf problem -> let inline gets (f: 'S -> 'T) : '``MonadState<'S, 'T>`` = get |> if FSharpPlus.Internals.Prelude.opaqueId false then liftM f else Map.InvokeOnInstance f
 
     /// <summary>
     /// Replaces the state inside the monad.
@@ -149,7 +149,7 @@ module Operators =
     /// Modifies the state inside the monad by applying a function.
     /// </summary>
     /// <category index="18">Monad Transformers</category>
-    let inline modify (f: 'S -> 'S) : '``MonadState<'S, unit>`` = get >>= (Put.Invoke << f)
+    // type inf problem -> let inline modify (f: 'S -> 'S) : '``MonadState<'S, unit>`` = get >>= (Put.Invoke << f)
 
     /// <summary>The environment from the monad.</summary>
     /// <category index="18">Monad Transformers</category>

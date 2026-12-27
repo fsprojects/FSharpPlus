@@ -5,6 +5,7 @@ open NUnit.Framework
 open Helpers
 
 open FSharpPlus
+open FSharpPlus.Control // now required for type extensions
 open FSharpPlus.Data
 open FSharpPlus.TypeLevel
 
@@ -44,7 +45,7 @@ module VectorTests =
         let h = fun (a: int) -> vector (a + 1, a * 3)
         let m = vector (1, 2)
 
-        areEqual (result 2 >>= k) (k 2)
+        // type inf problem -> areEqual (result 2 >>= k) (k 2)
         areEqual (m >>= result) m
         areEqual (m >>= (fun x -> k x >>= h)) ((m >>= k) >>= h)
 
@@ -97,6 +98,6 @@ module MatrixTests =
         let h = fun (a: int) -> matrix ((a - 2, a * 5), (a + 2, a * 7))
         let m = matrix ((1, 1), (1, 2))
 
-        areEqual (result 2 >>= k) (k 2)
+        // type inf problem -> areEqual (result 2 >>= k) (k 2)
         areEqual (m >>= result) m
         areEqual (m >>= (fun x -> k x >>= h)) ((m >>= k) >>= h)

@@ -26,11 +26,10 @@ module Extensions =
     
     #if !FABLE_COMPILER
 
-        static member inline LiftAsync (x: Async<'T>) = Lift.Invoke (LiftAsync.Invoke x) : Cont<Async<'R>,'T>
+        // type inf problem -> static member inline LiftAsync (x: Async<'T>) = Lift.Invoke (LiftAsync.Invoke x) : Cont<Async<'R>,'T>
     
         static member inline get_Ask () = Lift.Invoke (Ask.Invoke ())            : '``ContT<'MonadReader<'R,'T>,'R>``
-        static member inline Local (Cont m, f: 'R1 -> 'R2)     : ContT<_,'``MonadReader<R1,'T>,'U``> =
-            Cont <| fun c -> ((Ask.Invoke ()) >>= (fun r -> Local.Invoke f (m (Local.Invoke (konst r) << c))))
+        // type inf problem -> static member inline Local (Cont m, f: 'R1 -> 'R2)     : ContT<_,'``MonadReader<R1,'T>,'U``> = Cont <| fun c -> ((Ask.Invoke ()) >>= (fun r -> Local.Invoke f (m (Local.Invoke (konst r) << c))))
     
         static member inline get_Get () = Lift.Invoke (Get.Invoke ())          : '``ContT<'MonadState<'S, 'T>, 'S>``
         static member inline Put (x: 'S) = x |> Put.Invoke |> Lift.Invoke : '``ContT<'MonadState<'S, 'T>, unit>``

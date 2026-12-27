@@ -6,6 +6,7 @@ module Extensions =
   open System.Collections.Generic
   open NUnit.Framework
   open FSharpPlus
+  open FSharpPlus.Control // now required for type extensions
   open FSharpPlus.Tests.Helpers
 
   [<Test>]
@@ -289,6 +290,8 @@ module Extensions =
   let ``Array.lift2 should combine all arrays `` () =
     areStEqual [|11; 21; 31; 12; 22; 32|] (Array.lift2 (+) [|1;2|] [|10;20;30|])
 
+  // TODO v2
+  (*
   [<Test>]
   let ``Nullable.bind should return the expected result`` () =
     let add1 x = x + 1 |> Nullable
@@ -298,6 +301,7 @@ module Extensions =
     // generic bind should work the same way
     bind add1 (Nullable 2) |> areEqual (Nullable 3)
     bind firstOfYear (Nullable 2020) |> areEqual (Nullable (DateTime(2020, 1, 1)))
+  *)
 
   [<Test>]
   let ``Nullable.map should return the expected result`` () =

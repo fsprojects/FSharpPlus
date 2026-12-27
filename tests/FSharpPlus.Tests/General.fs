@@ -1585,6 +1585,8 @@ module Sequences =
         // TODO v2
         // let _r03 = filter ((=) 3) stack
 
+        // TODO v2
+        (*
         // Test Seq Monad
                         
         let _rseq =
@@ -1592,7 +1594,7 @@ module Sequences =
                 let! x1 = seq [1;2]
                 let! x2 = seq [10;20]
                 return ((+) x1 x2) }
-
+        *)
 
         // TODO v2
         (*

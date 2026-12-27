@@ -3,6 +3,7 @@
 open System
 open System.Collections.ObjectModel
 open FSharpPlus
+open FSharpPlus.Control // now required for type extensions
 open FSharpPlus.Data
 open NUnit.Framework
 open Helpers

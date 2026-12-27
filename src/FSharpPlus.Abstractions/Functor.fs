@@ -125,7 +125,7 @@ type Map =
 type Map with
     static member inline Map ((x: '``Monad<'T>``       when '``Monad<'T>`` : (static member (>>=)  : '``Monad<'T>`` * ('T -> '``Monad<'U>``) -> '``Monad<'U>``)
                                                        and  '``Monad<'U>`` : (static member Return : 'U -> '``Monad<'U>``)
-                                                          , f: 'T->'U), [<Optional>]_mthd: Default4) = Bind.InvokeOnInstance x (f >> Return.InvokeOnInstance) : '``Monad<'U>``
+                                                          , f: 'T->'U), [<Optional>]_mthd: Default4) = Bind.Invoke x (f >> Return.InvokeOnInstance) : '``Monad<'U>``
 
     static member inline Map ((x: '``Applicative<'T>`` when '``Applicative<'T>``     : (static member (<*>)  : '``Applicative<'T->'U>`` * '``Applicative<'T>`` -> '``Applicative<'U>``)
                                                        and  '``Applicative<'T->'U>`` : (static member Return : ('T -> 'U) -> '``Applicative<'T->'U>``)
